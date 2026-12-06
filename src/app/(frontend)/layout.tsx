@@ -1,32 +1,45 @@
 import type { Metadata } from 'next'
 
-import { cn } from '@/utilities/ui'
-import { GeistMono } from 'geist/font/mono'
-import { GeistSans } from 'geist/font/sans'
+import { Caveat, Outfit } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
+import { IconSprite } from '@/components/Lagerbuch/Icons'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
-import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
+import './lagerbuch.css'
 import { getServerSideURL } from '@/utilities/getURL'
+
+// Schriften werden beim Build heruntergeladen und von der eigenen Domain
+// ausgeliefert (keine Verbindung zu Google beim Besuch der Seite).
+const outfit = Outfit({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-outfit',
+  display: 'swap',
+})
+const caveat = Caveat({
+  subsets: ['latin'],
+  weight: ['500', '700'],
+  variable: '--font-caveat',
+  display: 'swap',
+})
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en" suppressHydrationWarning>
+    <html className={`${outfit.variable} ${caveat.variable}`} data-theme="light" lang="de">
       <head>
-        <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
       <body>
+        <IconSprite />
         <Providers>
           <AdminBar
             adminBarProps={{
@@ -35,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           />
 
           <Header />
-          {children}
+          <main>{children}</main>
           <Footer />
         </Providers>
       </body>
@@ -45,9 +58,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  openGraph: mergeOpenGraph(),
-  twitter: {
-    card: 'summary_large_image',
-    creator: '@payloadcms',
+  title: {
+    default: 'Zeltlager Syke',
+    template: '%s | Zeltlager Syke',
   },
+  description:
+    'Zehn Tage Natur, Abenteuer und Freundschaft: das Sommer-Zeltlager der St. Paulus Kirchengemeinde Syke für Kinder von 8 bis 14 Jahren.',
+  openGraph: mergeOpenGraph(),
 }

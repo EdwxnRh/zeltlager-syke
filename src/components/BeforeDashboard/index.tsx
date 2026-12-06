@@ -10,58 +10,35 @@ const BeforeDashboard: React.FC = () => {
   return (
     <div className={baseClass}>
       <Banner className={`${baseClass}__banner`} type="success">
-        <h4>Welcome to your dashboard!</h4>
+        <h4>Willkommen im Lagerbuch!</h4>
       </Banner>
-      Here&apos;s what to do next:
+      So pflegt ihr die Website:
       <ul className={`${baseClass}__instructions`}>
         <li>
-          <SeedButton />
-          {' with a few pages, posts, and projects to jump-start your new site, then '}
+          <strong>Zeltlager-Infos</strong> (unter Einstellungen): Termin, Alter, Anmelde-Link, Notizzettel
+          „Auf einen Blick“ und Kontoverbindung. Das jedes Jahr zuerst aktualisieren.
+        </li>
+        <li>
+          <strong>Seiten → Startseite</strong>: alle Abschnitte der Startseite (Begrüßung, Infos, Team,
+          Tagesablauf, Packliste, Fotos, Fragen, Kontakt). Abschnitte lassen sich per Drag &amp; Drop
+          umsortieren. Mit „Vorschau“ seht ihr Änderungen sofort, erst „Veröffentlichen“ macht sie öffentlich.
+        </li>
+        <li>
+          <strong>Medien</strong>: Fotos und PDFs (z. B. Packliste, Gesundheitserklärung) hochladen.
+          Bitte nur Fotos mit Einverständnis der Eltern verwenden.
+        </li>
+        <li>
+          Text zwischen <code>==zwei Gleichheitszeichen==</code> wird auf der Website gelb markiert, z. B. für
+          Angaben, die noch offen sind.
+        </li>
+        <li>
+          Einmalig für eine leere Datenbank: <SeedButton />. Achtung: überschreibt Startseite, Impressum,
+          Zeltlager-Infos sowie Kopf- und Fußbereich.{' '}
           <a href="/" target="_blank">
-            visit your website
+            Zur Website
           </a>
-          {' to see the results.'}
-        </li>
-        <li>
-          {'Modify your '}
-          <a
-            href="https://payloadcms.com/docs/configuration/collections"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            collections
-          </a>
-          {' and add more '}
-          <a
-            href="https://payloadcms.com/docs/fields/overview"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            fields
-          </a>
-          {' as needed. If you are new to Payload, we also recommend you check out the '}
-          <a
-            href="https://payloadcms.com/docs/getting-started/what-is-payload"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Getting Started
-          </a>
-          {' docs.'}
-        </li>
-        <li>
-          Commit and push your changes to the repository to trigger a redeployment of your project.
         </li>
       </ul>
-      {'Pro Tip: This block is a '}
-      <a
-        href="https://payloadcms.com/docs/custom-components/overview"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        custom component
-      </a>
-      , you can remove it at any time by updating your <strong>payload.config</strong>.
     </div>
   )
 }

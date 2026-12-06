@@ -7,7 +7,7 @@ import { CallToAction } from '../../blocks/CallToAction/config'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
-import { hero } from '@/heros/config'
+import { lagerbuchBlocks } from '../../blocks/Lagerbuch/config'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -23,6 +23,7 @@ import {
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
+  labels: { singular: 'Seite', plural: 'Seiten' },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -57,29 +58,31 @@ export const Pages: CollectionConfig<'pages'> = {
   fields: [
     {
       name: 'title',
+      label: 'Titel',
       type: 'text',
       required: true,
+      admin: { description: 'Name der Seite (erscheint im Browser-Tab). Die Startseite hat die Kurzadresse „home“.' },
     },
     {
       type: 'tabs',
       tabs: [
         {
-          fields: [hero],
-          label: 'Hero',
-        },
-        {
           fields: [
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [CallToAction, Content, MediaBlock, Archive, FormBlock],
+              label: 'Abschnitte',
+              labels: { singular: 'Abschnitt', plural: 'Abschnitte' },
+              blocks: [...lagerbuchBlocks, CallToAction, Content, MediaBlock, Archive, FormBlock],
               required: true,
               admin: {
                 initCollapsed: true,
+                description:
+                  'Die Abschnitte der Seite von oben nach unten. Per Drag & Drop umsortieren, über „Abschnitt hinzufügen“ neue einfügen.',
               },
             },
           ],
-          label: 'Content',
+          label: 'Inhalt',
         },
         {
           name: 'meta',
@@ -112,6 +115,7 @@ export const Pages: CollectionConfig<'pages'> = {
     },
     {
       name: 'publishedAt',
+      label: 'Veröffentlicht am',
       type: 'date',
       admin: {
         position: 'sidebar',

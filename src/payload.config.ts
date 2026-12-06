@@ -11,6 +11,8 @@ import { Posts } from './collections/Posts'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
+import { Lager } from './Lager/config'
+import { de } from '@payloadcms/translations/languages/de'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
@@ -33,6 +35,9 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     user: Users.slug,
+    meta: {
+      titleSuffix: ' – Zeltlager Syke',
+    },
     livePreview: {
       breakpoints: [
         {
@@ -74,7 +79,12 @@ export default buildConfig({
       token: process.env.BLOB_READ_WRITE_TOKEN || '',
     }),
   ],
-  globals: [Header, Footer],
+  globals: [Lager, Header, Footer],
+  // Admin-Oberfläche auf Deutsch
+  i18n: {
+    supportedLanguages: { de },
+    fallbackLanguage: 'de',
+  },
   secret: process.env.PAYLOAD_SECRET,
   sharp,
   typescript: {

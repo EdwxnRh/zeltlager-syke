@@ -7,9 +7,9 @@ import './index.scss'
 
 const SuccessMessage: React.FC = () => (
   <div>
-    Database seeded! You can now{' '}
+    Inhalte eingespielt! Jetzt die{' '}
     <a target="_blank" href="/">
-      visit your website
+      Website ansehen
     </a>
   </div>
 )
@@ -24,15 +24,15 @@ export const SeedButton: React.FC = () => {
       e.preventDefault()
 
       if (seeded) {
-        toast.info('Database already seeded.')
+        toast.info('Die Inhalte wurden schon eingespielt.')
         return
       }
       if (loading) {
-        toast.info('Seeding already in progress.')
+        toast.info('Wird gerade eingespielt …')
         return
       }
       if (error) {
-        toast.error(`An error occurred, please refresh and try again.`)
+        toast.error(`Fehler. Bitte Seite neu laden und erneut versuchen.`)
         return
       }
 
@@ -48,7 +48,7 @@ export const SeedButton: React.FC = () => {
                     resolve(true)
                     setSeeded(true)
                   } else {
-                    reject('An error occurred while seeding.')
+                    reject('Beim Einspielen ist ein Fehler aufgetreten.')
                   }
                 })
                 .catch((error) => {
@@ -59,9 +59,9 @@ export const SeedButton: React.FC = () => {
             }
           }),
           {
-            loading: 'Seeding with data....',
+            loading: 'Inhalte werden eingespielt …',
             success: <SuccessMessage />,
-            error: 'An error occurred while seeding.',
+            error: 'Beim Einspielen ist ein Fehler aufgetreten.',
           },
         )
       } catch (err) {
@@ -73,14 +73,14 @@ export const SeedButton: React.FC = () => {
   )
 
   let message = ''
-  if (loading) message = ' (seeding...)'
-  if (seeded) message = ' (done!)'
+  if (loading) message = ' (läuft …)'
+  if (seeded) message = ' (fertig!)'
   if (error) message = ` (error: ${error})`
 
   return (
     <Fragment>
       <button className="seedButton" onClick={handleClick}>
-        Seed your database
+        Startinhalte einspielen
       </button>
       {message}
     </Fragment>
