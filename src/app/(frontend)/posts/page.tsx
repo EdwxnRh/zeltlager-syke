@@ -1,12 +1,10 @@
 import type { Metadata } from 'next/types'
 
-import { CollectionArchive } from '@/components/CollectionArchive'
-import { PageRange } from '@/components/PageRange'
-import { Pagination } from '@/components/Pagination'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 import PageClient from './page.client'
+import { NewsGrid, NewsPagination } from '@/components/Lagerbuch/News'
 
 export const dynamic = 'force-static'
 export const revalidate = 600
@@ -19,45 +17,38 @@ export default async function Page() {
     depth: 1,
     limit: 12,
     overrideAccess: false,
-    select: {
-      title: true,
-      slug: true,
-      categories: true,
-      meta: true,
-    },
+    sort: '-publishedAt',
+    select: { title: true, slug: true, meta: true, heroImage: true, publishedAt: true },
   })
 
   return (
-    <div className="pt-24 pb-24">
+    <section className="band subhead">
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none">
-          <h1>Posts</h1>
-        </div>
-      </div>
-
-      <div className="container mb-8">
-        <PageRange
-          collection="posts"
-          currentPage={posts.page}
-          limit={12}
-          totalDocs={posts.totalDocs}
-        />
-      </div>
-
-      <CollectionArchive posts={posts.docs} />
-
-      <div className="container">
-        {posts.totalPages > 1 && posts.page && (
-          <Pagination page={posts.page} totalPages={posts.totalPages} />
+      <div className="wrap">
+        <h1 className="hd">
+          Neuigkeiten. <span>Aus dem Lager.</span>
+        </h1>
+        <p className="lead">
+          Lagerberichte, Infos für Eltern und alles, was rund ums Zeltlager passiert.
+        </p>
+        {posts.docs.length > 0 ? (
+          <>
+            <NewsGrid posts={posts.docs} />
+            <NewsPagination page={posts.page || 1} totalPages={posts.totalPages} />
+          </>
+        ) : (
+          <div className="empty">
+            <p>Hier gibt es bald Neuigkeiten. Schauen Sie nach dem Sommer wieder vorbei!</p>
+          </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }
 
 export function generateMetadata(): Metadata {
   return {
-    title: `Payload Website Template Posts`,
+    title: 'Neuigkeiten',
+    description: 'Lagerberichte und Neuigkeiten vom Zeltlager Syke.',
   }
 }

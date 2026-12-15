@@ -29,6 +29,7 @@ import { slugField } from 'payload'
 
 export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
+  labels: { singular: 'Neuigkeit', plural: 'Neuigkeiten' },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -42,6 +43,8 @@ export const Posts: CollectionConfig<'posts'> = {
     title: true,
     slug: true,
     categories: true,
+    heroImage: true,
+    publishedAt: true,
     meta: {
       image: true,
       description: true,
@@ -68,6 +71,7 @@ export const Posts: CollectionConfig<'posts'> = {
   fields: [
     {
       name: 'title',
+      label: 'Überschrift',
       type: 'text',
       required: true,
     },
@@ -78,6 +82,7 @@ export const Posts: CollectionConfig<'posts'> = {
           fields: [
             {
               name: 'heroImage',
+              label: 'Titelbild',
               type: 'upload',
               relationTo: 'media',
             },
@@ -100,12 +105,13 @@ export const Posts: CollectionConfig<'posts'> = {
               required: true,
             },
           ],
-          label: 'Content',
+          label: 'Inhalt',
         },
         {
           fields: [
             {
               name: 'relatedPosts',
+              label: 'Passende Neuigkeiten',
               type: 'relationship',
               admin: {
                 position: 'sidebar',
@@ -122,6 +128,7 @@ export const Posts: CollectionConfig<'posts'> = {
             },
             {
               name: 'categories',
+              label: 'Kategorien',
               type: 'relationship',
               admin: {
                 position: 'sidebar',
@@ -130,7 +137,7 @@ export const Posts: CollectionConfig<'posts'> = {
               relationTo: 'categories',
             },
           ],
-          label: 'Meta',
+          label: 'Verknüpfungen',
         },
         {
           name: 'meta',
@@ -163,6 +170,7 @@ export const Posts: CollectionConfig<'posts'> = {
     },
     {
       name: 'publishedAt',
+      label: 'Veröffentlicht am',
       type: 'date',
       admin: {
         date: {
@@ -183,6 +191,7 @@ export const Posts: CollectionConfig<'posts'> = {
     },
     {
       name: 'authors',
+      label: 'Autor:innen',
       type: 'relationship',
       admin: {
         position: 'sidebar',

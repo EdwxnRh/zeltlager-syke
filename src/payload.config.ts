@@ -30,6 +30,10 @@ export default buildConfig({
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeDashboard: ['@/components/BeforeDashboard'],
+      graphics: {
+        Logo: '@/components/AdminBrand#AdminLogo',
+        Icon: '@/components/AdminBrand#AdminIcon',
+      },
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -37,6 +41,7 @@ export default buildConfig({
     user: Users.slug,
     meta: {
       titleSuffix: ' – Zeltlager Syke',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
     },
     livePreview: {
       breakpoints: [

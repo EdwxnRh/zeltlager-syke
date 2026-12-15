@@ -8,7 +8,7 @@ import { getServerSideURL } from './getURL'
 const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   const serverUrl = getServerSideURL()
 
-  let url = serverUrl + '/website-template-OG.webp'
+  let url = serverUrl + '/og.jpg'
 
   if (image && typeof image === 'object' && 'url' in image) {
     const ogUrl = image.sizes?.og?.url
@@ -21,29 +21,33 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
 
 export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<Post> | null
+  /** Pfad der Seite, z. B. „/“ oder „/posts/mein-beitrag“ (für die kanonische Adresse). */
+  path?: string
 }): Promise<Metadata> => {
   const { doc } = args
+  const path = args.path || (doc?.slug && doc.slug !== 'home' ? `/${doc.slug}` : '/')
 
   const ogImage = getImageURL(doc?.meta?.image)
 
-  const title = doc?.meta?.title
-    ? doc?.meta?.title + ' | Zeltlager Syke'
-    : 'Zeltlager Syke'
+  // „Zeltlager Syke“ nur anhängen, wenn es nicht schon im Titel steht.
+  const raw = doc?.meta?.title || doc?.title || ''
+  const title = !raw ? 'Zeltlager Syke' : /zeltlager syke/i.test(raw) ? raw : `${raw} | Zeltlager Syke`
 
   return {
+    alternates: { canonical: path },
     description: doc?.meta?.description,
     openGraph: mergeOpenGraph({
       description: doc?.meta?.description || '',
       images: ogImage
         ? [
-            {
-              url: ogImage,
-            },
+            ogImage.endsWith('/og.jpg')
+              ? { url: ogImage, width: 1200, height: 630, alt: 'Zeltlager Syke: Banner mit Gitarre, Kreuz und Lagerfeuer' }
+              : { url: ogImage },
           ]
         : undefined,
       title,
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+      url: path,
     }),
-    title,
+    title: { absolute: title },
   }
 }

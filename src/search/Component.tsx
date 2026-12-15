@@ -5,15 +5,16 @@ import React, { useState, useEffect } from 'react'
 import { useDebounce } from '@/utilities/useDebounce'
 import { useRouter } from 'next/navigation'
 
-export const Search: React.FC = () => {
-  const [value, setValue] = useState('')
+export const Search: React.FC<{ initialValue?: string }> = ({ initialValue = '' }) => {
+  const [value, setValue] = useState(initialValue)
   const router = useRouter()
 
   const debouncedValue = useDebounce(value)
 
   useEffect(() => {
-    router.push(`/search${debouncedValue ? `?q=${debouncedValue}` : ''}`)
-  }, [debouncedValue, router])
+    if (debouncedValue === initialValue) return
+    router.replace(`/search${debouncedValue ? `?q=${encodeURIComponent(debouncedValue)}` : ''}`)
+  }, [debouncedValue, initialValue, router])
 
   return (
     <div>
@@ -23,17 +24,19 @@ export const Search: React.FC = () => {
         }}
       >
         <Label htmlFor="search" className="sr-only">
-          Search
+          Suchen
         </Label>
         <Input
           id="search"
+          type="search"
+          value={value}
           onChange={(event) => {
             setValue(event.target.value)
           }}
-          placeholder="Search"
+          placeholder="Wonach suchen Sie?"
         />
         <button type="submit" className="sr-only">
-          submit
+          suchen
         </button>
       </form>
     </div>

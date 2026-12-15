@@ -16,4 +16,4 @@ export const linkProps = (url?: string | null) => {
   return isExternal(href) ? { href, target: '_blank', rel: 'noopener noreferrer' } : { href }
 }
 
-export const anmeldeHref = (anmeldeLink?: string | null) => anmeldeLink?.trim() || '/#lager'
+export const anmeldeHref = (anmeldeLink?: string | null) => anmeldeLink?.trim() || '/#anmelden'

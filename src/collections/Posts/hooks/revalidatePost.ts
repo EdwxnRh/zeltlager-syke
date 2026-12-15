@@ -17,6 +17,9 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
 
       revalidatePath(path)
       revalidateTag('posts-sitemap', 'max')
+      // Startseite (Abschnitt „Neuigkeiten“) und Übersicht aktualisieren
+      revalidatePath('/')
+      revalidatePath('/posts')
     }
 
     // If the post was previously published, we need to revalidate the old path
@@ -27,6 +30,9 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
 
       revalidatePath(oldPath)
       revalidateTag('posts-sitemap', 'max')
+      // Startseite (Abschnitt „Neuigkeiten“) und Übersicht aktualisieren
+      revalidatePath('/')
+      revalidatePath('/posts')
     }
   }
   return doc

@@ -168,13 +168,21 @@ export interface Page {
    */
   layout: (
     | LbHeroBlock
+    | LbCountdownBlock
     | LbIntroBlock
     | LbInfoBlock
+    | LbTermineBlock
+    | LbKartenBlock
     | LbTeamBlock
     | LbTagesablaufBlock
     | LbPacklisteBlock
     | LbFotosBlock
+    | LbFotobandBlock
+    | LbSteckbriefBlock
+    | LbNeuigkeitenBlock
     | LbFaqBlock
+    | LbAufrufBlock
+    | LbDownloadsBlock
     | LbKontaktBlock
     | LbTextBlock
     | CallToActionBlock
@@ -206,24 +214,30 @@ export interface Page {
  * via the `definition` "LbHeroBlock".
  */
 export interface LbHeroBlock {
+  /**
+   * Sichtbar ist das Zeltlager-Banner. Dieser Text wird vorgelesen und von Suchmaschinen gelesen.
+   */
   titel: string;
   handschrift?: string | null;
+  /**
+   * z. B. „Sommer 2027 · 6. bis 15. August · Ort ==folgt==“. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
+   */
+  infozeile?: string | null;
   buttonText?: string | null;
   /**
    * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
    */
   buttonLink?: string | null;
+  mehrText?: string | null;
   /**
-   * Optional. Ohne Foto wird die gezeichnete Lagerszene angezeigt. Am besten ein breites Querformat-Foto (mind. 2000 px breit).
+   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
+   */
+  mehrLink?: string | null;
+  /**
+   * Optional. Am besten ein breites Querformat-Foto (mind. 2000 px breit).
    */
   bild?: (number | null) | Media;
-  /**
-   * Optional, z. B. „Sommer 2026 in Langwege“.
-   */
   bildunterschrift?: string | null;
-  /**
-   * Leer lassen für den automatischen Text „Zeltlager Syke • 8 bis 14 Jahre • Sommer 2027 •“ (aus den Zeltlager-Infos).
-   */
   stempel?: string | null;
   id?: string | null;
   blockName?: string | null;
@@ -235,6 +249,9 @@ export interface LbHeroBlock {
  */
 export interface Media {
   id: number;
+  /**
+   * Kurz beschreiben, was zu sehen ist, z. B. „Kinder beim Kanufahren auf dem See“.
+   */
   alt?: string | null;
   caption?: {
     root: {
@@ -351,6 +368,22 @@ export interface FolderInterface {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbCountdownBlock".
+ */
+export interface LbCountdownBlock {
+  vorher?: string | null;
+  nachher?: string | null;
+  waehrend?: string | null;
+  /**
+   * Das Datum kommt aus den Zeltlager-Infos (erster und letzter Lagertag).
+   */
+  danach?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbCountdown';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LbIntroBlock".
  */
 export interface LbIntroBlock {
@@ -373,6 +406,10 @@ export interface LbIntroBlock {
    * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
    */
   buttonLink?: string | null;
+  /**
+   * Optional. Breites Querformat (21:9). Ohne Foto erscheint ein Platzhalter.
+   */
+  foto?: (number | null) | Media;
   id?: string | null;
   blockName?: string | null;
   blockType: 'lbIntro';
@@ -387,9 +424,12 @@ export interface LbInfoBlock {
    */
   anker?: string | null;
   titel: string;
+  /**
+   * Die Kacheln kommen aus „Zeltlager-Infos → Kacheln „Auf einen Blick““.
+   */
   untertitel?: string | null;
   /**
-   * Jeder Reiter ist ein Thema (z. B. Termin, Beitrag, Anmeldung). Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben).
+   * Ein Thema mit Preisen als Stichpunkten („Erstes Kind: 130 €“) wird ein eigener Abschnitt „Teilnehmerbeitrag“ mit großen Preisen und der Kontoverbindung. Andere Themen erscheinen als Kacheln unter „Auf einen Blick“. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
    */
   reiter?:
     | {
@@ -411,12 +451,24 @@ export interface LbInfoBlock {
               | 'euro'
               | 'kid'
               | 'cam'
+              | 'doc'
+              | 'heart'
+              | 'shield'
+              | 'star'
+              | 'wave'
+              | 'boot'
+              | 'mail'
+              | 'pill'
+              | 'music'
+              | 'bag'
+              | 'drop'
+              | 'tel'
             )
           | null;
-        /**
-         * z. B. „Schon vormerken!“
-         */
         sticker?: string | null;
+        /**
+         * Beim Teilnehmerbeitrag: die Zeile unter den Preisen. **Inklusive** wird so hervorgehoben.
+         */
         text: string;
         punkte?:
           | {
@@ -425,6 +477,14 @@ export interface LbInfoBlock {
             }[]
           | null;
         kontoAnzeigen?: boolean | null;
+        /**
+         * Optional, z. B. „Finanzielle Hilfe – Geld soll kein Grund sein.“
+         */
+        zusatz?: {
+          label?: string | null;
+          titel?: string | null;
+          text?: string | null;
+        };
         button?: ('keiner' | 'anmeldung' | 'link') | null;
         buttonText?: string | null;
         buttonLink?: string | null;
@@ -442,6 +502,107 @@ export interface LbInfoBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbTermineBlock".
+ */
+export interface LbTermineBlock {
+  /**
+   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#termine“ direkt zu diesem Abschnitt springen.
+   */
+  anker?: string | null;
+  handschrift?: string | null;
+  titel: string;
+  text?: string | null;
+  /**
+   * Termine in zeitlicher Reihenfolge. Vergangene Termine werden automatisch abgeschwächt. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
+   */
+  termine?:
+    | {
+        /**
+         * Leer lassen, wenn noch offen.
+         */
+        datum?: string | null;
+        /**
+         * z. B. „9 Uhr am Pfarrheim“
+         */
+        uhrzeit?: string | null;
+        /**
+         * z. B. „folgt“ (nur ohne Datum)
+         */
+        ohneDatum?: string | null;
+        titel: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbTermine';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbKartenBlock".
+ */
+export interface LbKartenBlock {
+  /**
+   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#infos“ direkt zu diesem Abschnitt springen.
+   */
+  anker?: string | null;
+  handschrift?: string | null;
+  titel: string;
+  text?: string | null;
+  darstellung?: ('karten' | 'aufkleber' | 'tipps') | null;
+  hintergrund?: ('weiss' | 'mist') | null;
+  /**
+   * Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
+   */
+  karten?:
+    | {
+        icon?:
+          | (
+              | 'sun'
+              | 'cup'
+              | 'saw'
+              | 'bowl'
+              | 'compass'
+              | 'plate'
+              | 'fire'
+              | 'moon'
+              | 'acorn'
+              | 'tent'
+              | 'cal'
+              | 'euro'
+              | 'kid'
+              | 'cam'
+              | 'doc'
+              | 'heart'
+              | 'shield'
+              | 'star'
+              | 'wave'
+              | 'boot'
+              | 'mail'
+              | 'pill'
+              | 'music'
+              | 'bag'
+              | 'drop'
+              | 'tel'
+            )
+          | null;
+        titel: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  buttonText?: string | null;
+  /**
+   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
+   */
+  buttonLink?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbKarten';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LbTeamBlock".
  */
 export interface LbTeamBlock {
@@ -451,6 +612,7 @@ export interface LbTeamBlock {
   anker?: string | null;
   titel: string;
   handschrift?: string | null;
+  text?: string | null;
   /**
    * Optional: ein Foto vom ganzen Team über den Karten.
    */
@@ -473,10 +635,25 @@ export interface LbTeamBlock {
               | 'euro'
               | 'kid'
               | 'cam'
+              | 'doc'
+              | 'heart'
+              | 'shield'
+              | 'star'
+              | 'wave'
+              | 'boot'
+              | 'mail'
+              | 'pill'
+              | 'music'
+              | 'bag'
+              | 'drop'
+              | 'tel'
             )
           | null;
         titel: string;
         text: string;
+        /**
+         * z. B. „Alle mit Juleica.“
+         */
         handschrift?: string | null;
         id?: string | null;
       }[]
@@ -516,6 +693,18 @@ export interface LbTagesablaufBlock {
               | 'euro'
               | 'kid'
               | 'cam'
+              | 'doc'
+              | 'heart'
+              | 'shield'
+              | 'star'
+              | 'wave'
+              | 'boot'
+              | 'mail'
+              | 'pill'
+              | 'music'
+              | 'bag'
+              | 'drop'
+              | 'tel'
             )
           | null;
         text?: string | null;
@@ -604,6 +793,70 @@ export interface LbFotosBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbFotobandBlock".
+ */
+export interface LbFotobandBlock {
+  /**
+   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#foto“ direkt zu diesem Abschnitt springen.
+   */
+  anker?: string | null;
+  titel: string;
+  text?: string | null;
+  /**
+   * Querformat, mind. 2000 px breit. Ohne Foto erscheint eine dunkle Fläche mit Hinweis.
+   */
+  bild?: (number | null) | Media;
+  platzhalter?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbFotoband';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbSteckbriefBlock".
+ */
+export interface LbSteckbriefBlock {
+  /**
+   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#steckbrief“ direkt zu diesem Abschnitt springen.
+   */
+  anker?: string | null;
+  titel: string;
+  text?: string | null;
+  /**
+   * Kurze, sachliche Fakten. Suchmaschinen und KI-Assistenten lesen diese Zeilen besonders gern. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
+   */
+  zeilen?:
+    | {
+        frage: string;
+        antwort: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbSteckbrief';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbNeuigkeitenBlock".
+ */
+export interface LbNeuigkeitenBlock {
+  /**
+   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#neuigkeiten“ direkt zu diesem Abschnitt springen.
+   */
+  anker?: string | null;
+  handschrift?: string | null;
+  titel: string;
+  /**
+   * Zeigt die neuesten Beiträge aus „Neuigkeiten“. Ohne Beiträge bleibt der Abschnitt unsichtbar.
+   */
+  anzahl?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbNeuigkeiten';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LbFaqBlock".
  */
 export interface LbFaqBlock {
@@ -616,6 +869,10 @@ export interface LbFaqBlock {
   fragen?:
     | {
         frage: string;
+        /**
+         * z. B. „Anmeldung“ oder „Im Lager“. Daraus werden Filter-Knöpfe über den Fragen.
+         */
+        thema?: string | null;
         antwort: {
           root: {
             type: string;
@@ -640,6 +897,55 @@ export interface LbFaqBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbAufrufBlock".
+ */
+export interface LbAufrufBlock {
+  handschrift?: string | null;
+  titel: string;
+  /**
+   * Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
+   */
+  text?: string | null;
+  buttonText?: string | null;
+  zweiterText?: string | null;
+  /**
+   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
+   */
+  zweiterLink?: string | null;
+  hinweisOhneLink?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbAufruf';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbDownloadsBlock".
+ */
+export interface LbDownloadsBlock {
+  /**
+   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#dokumente“ direkt zu diesem Abschnitt springen.
+   */
+  anker?: string | null;
+  handschrift?: string | null;
+  titel: string;
+  text?: string | null;
+  dokumente?:
+    | {
+        titel: string;
+        /**
+         * Ohne Datei steht dort „folgt in Kürze“.
+         */
+        datei?: (number | null) | Media;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbDownloads';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LbKontaktBlock".
  */
 export interface LbKontaktBlock {
@@ -655,14 +961,14 @@ export interface LbKontaktBlock {
          * z. B. „Lagerleitung“
          */
         rolle?: string | null;
-        name: string;
         /**
-         * Jede Zeile wird eine eigene Zeile. E-Mail-Adressen und Telefonnummern werden automatisch anklickbar.
+         * Erscheint klein unter der E-Mail-Adresse bzw. Telefonnummer.
+         */
+        name?: string | null;
+        /**
+         * Die erste E-Mail-Adresse oder Telefonnummer erscheint groß. Alle anderen Zeilen stehen klein unten in der Karte.
          */
         details?: string | null;
-        /**
-         * Optional, sonst wird ein gezeichneter Platzhalter gezeigt.
-         */
         foto?: (number | null) | Media;
         id?: string | null;
       }[]
@@ -1426,13 +1732,21 @@ export interface PagesSelect<T extends boolean = true> {
     | T
     | {
         lbHero?: T | LbHeroBlockSelect<T>;
+        lbCountdown?: T | LbCountdownBlockSelect<T>;
         lbIntro?: T | LbIntroBlockSelect<T>;
         lbInfo?: T | LbInfoBlockSelect<T>;
+        lbTermine?: T | LbTermineBlockSelect<T>;
+        lbKarten?: T | LbKartenBlockSelect<T>;
         lbTeam?: T | LbTeamBlockSelect<T>;
         lbTagesablauf?: T | LbTagesablaufBlockSelect<T>;
         lbPackliste?: T | LbPacklisteBlockSelect<T>;
         lbFotos?: T | LbFotosBlockSelect<T>;
+        lbFotoband?: T | LbFotobandBlockSelect<T>;
+        lbSteckbrief?: T | LbSteckbriefBlockSelect<T>;
+        lbNeuigkeiten?: T | LbNeuigkeitenBlockSelect<T>;
         lbFaq?: T | LbFaqBlockSelect<T>;
+        lbAufruf?: T | LbAufrufBlockSelect<T>;
+        lbDownloads?: T | LbDownloadsBlockSelect<T>;
         lbKontakt?: T | LbKontaktBlockSelect<T>;
         lbText?: T | LbTextBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
@@ -1462,11 +1776,26 @@ export interface PagesSelect<T extends boolean = true> {
 export interface LbHeroBlockSelect<T extends boolean = true> {
   titel?: T;
   handschrift?: T;
+  infozeile?: T;
   buttonText?: T;
   buttonLink?: T;
+  mehrText?: T;
+  mehrLink?: T;
   bild?: T;
   bildunterschrift?: T;
   stempel?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbCountdownBlock_select".
+ */
+export interface LbCountdownBlockSelect<T extends boolean = true> {
+  vorher?: T;
+  nachher?: T;
+  waehrend?: T;
+  danach?: T;
   id?: T;
   blockName?: T;
 }
@@ -1488,6 +1817,7 @@ export interface LbIntroBlockSelect<T extends boolean = true> {
       };
   buttonText?: T;
   buttonLink?: T;
+  foto?: T;
   id?: T;
   blockName?: T;
 }
@@ -1514,6 +1844,13 @@ export interface LbInfoBlockSelect<T extends boolean = true> {
               id?: T;
             };
         kontoAnzeigen?: T;
+        zusatz?:
+          | T
+          | {
+              label?: T;
+              titel?: T;
+              text?: T;
+            };
         button?: T;
         buttonText?: T;
         buttonLink?: T;
@@ -1526,12 +1863,59 @@ export interface LbInfoBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbTermineBlock_select".
+ */
+export interface LbTermineBlockSelect<T extends boolean = true> {
+  anker?: T;
+  handschrift?: T;
+  titel?: T;
+  text?: T;
+  termine?:
+    | T
+    | {
+        datum?: T;
+        uhrzeit?: T;
+        ohneDatum?: T;
+        titel?: T;
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbKartenBlock_select".
+ */
+export interface LbKartenBlockSelect<T extends boolean = true> {
+  anker?: T;
+  handschrift?: T;
+  titel?: T;
+  text?: T;
+  darstellung?: T;
+  hintergrund?: T;
+  karten?:
+    | T
+    | {
+        icon?: T;
+        titel?: T;
+        text?: T;
+        id?: T;
+      };
+  buttonText?: T;
+  buttonLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LbTeamBlock_select".
  */
 export interface LbTeamBlockSelect<T extends boolean = true> {
   anker?: T;
   titel?: T;
   handschrift?: T;
+  text?: T;
   gruppenfoto?: T;
   karten?:
     | T
@@ -1626,6 +2010,49 @@ export interface LbFotosBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbFotobandBlock_select".
+ */
+export interface LbFotobandBlockSelect<T extends boolean = true> {
+  anker?: T;
+  titel?: T;
+  text?: T;
+  bild?: T;
+  platzhalter?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbSteckbriefBlock_select".
+ */
+export interface LbSteckbriefBlockSelect<T extends boolean = true> {
+  anker?: T;
+  titel?: T;
+  text?: T;
+  zeilen?:
+    | T
+    | {
+        frage?: T;
+        antwort?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbNeuigkeitenBlock_select".
+ */
+export interface LbNeuigkeitenBlockSelect<T extends boolean = true> {
+  anker?: T;
+  handschrift?: T;
+  titel?: T;
+  anzahl?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LbFaqBlock_select".
  */
 export interface LbFaqBlockSelect<T extends boolean = true> {
@@ -1636,7 +2063,43 @@ export interface LbFaqBlockSelect<T extends boolean = true> {
     | T
     | {
         frage?: T;
+        thema?: T;
         antwort?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbAufrufBlock_select".
+ */
+export interface LbAufrufBlockSelect<T extends boolean = true> {
+  handschrift?: T;
+  titel?: T;
+  text?: T;
+  buttonText?: T;
+  zweiterText?: T;
+  zweiterLink?: T;
+  hinweisOhneLink?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbDownloadsBlock_select".
+ */
+export interface LbDownloadsBlockSelect<T extends boolean = true> {
+  anker?: T;
+  handschrift?: T;
+  titel?: T;
+  text?: T;
+  dokumente?:
+    | T
+    | {
+        titel?: T;
+        datei?: T;
+        text?: T;
         id?: T;
       };
   id?: T;
@@ -2224,15 +2687,15 @@ export interface Lager {
   ende: string;
   alter?: string | null;
   /**
-   * Adresse des Online-Anmeldeformulars (z. B. Google Formular). Leer lassen, solange die Anmeldung noch nicht offen ist: Dann führen die Anmelde-Buttons zum Abschnitt „Das Zeltlager“.
+   * Adresse des Online-Anmeldeformulars (z. B. Google Formular). Leer lassen, solange die Anmeldung noch nicht offen ist: Dann führen die Anmelde-Buttons zum Abschnitt „Anmelden“ am Ende der Startseite.
    */
   anmeldeLink?: string | null;
   /**
-   * Optionaler kurzer Hinweis in der grünen Leiste über der Seite, z. B. „Anmeldung für 2027 ist offen!“. Leer lassen, um die Leiste auszublenden. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben).
+   * Optionaler kurzer Hinweis in der grünen Leiste über der Seite, z. B. „Anmeldung für 2027 ist offen!“. Leer lassen, um die Leiste auszublenden. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
    */
   hinweisleiste?: string | null;
   /**
-   * Die Zeilen auf dem Notizzettel neben den Infos zum Zeltlager. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben).
+   * Die Kacheln im Abschnitt „Das Wichtigste“. Die Kachel mit dem Kalender-Symbol wird groß und dunkelblau. Erste Zeile der Angabe = große Überschrift (kurze Zahlen wie „105 €“ erscheinen extra groß), weitere Zeilen = kleiner Text darunter. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
    */
   aufEinenBlick?:
     | {
@@ -2252,6 +2715,18 @@ export interface Lager {
               | 'euro'
               | 'kid'
               | 'cam'
+              | 'doc'
+              | 'heart'
+              | 'shield'
+              | 'star'
+              | 'wave'
+              | 'boot'
+              | 'mail'
+              | 'pill'
+              | 'music'
+              | 'bag'
+              | 'drop'
+              | 'tel'
             )
           | null;
         bezeichnung: string;
@@ -2272,15 +2747,18 @@ export interface Lager {
  */
 export interface Header {
   id: number;
-  untertitel?: string | null;
-  kopfLinks?:
+  navItems?:
     | {
         label: string;
         url?: string | null;
         id?: string | null;
       }[]
     | null;
-  navItems?:
+  /**
+   * Die Leiste unter dem Hauptmenü bleibt beim Scrollen stehen. Links steht dieser Titel (leer = „Zeltlager“ plus Lagerjahr), rechts die Abschnitts-Links und der Anmelde-Button.
+   */
+  untertitel?: string | null;
+  kopfLinks?:
     | {
         label: string;
         url?: string | null;
@@ -2290,7 +2768,7 @@ export interface Header {
   kontaktText?: string | null;
   kontaktLink?: string | null;
   /**
-   * Führt zum Anmeldeformular aus den Zeltlager-Infos, sonst zum Abschnitt „Das Zeltlager“.
+   * Führt zum Anmeldeformular aus den Zeltlager-Infos, sonst zum Abschnitt „Anmelden“ am Ende der Startseite.
    */
   anmeldeText?: string | null;
   updatedAt?: string | null;
@@ -2355,15 +2833,15 @@ export interface LagerSelect<T extends boolean = true> {
  * via the `definition` "header_select".
  */
 export interface HeaderSelect<T extends boolean = true> {
-  untertitel?: T;
-  kopfLinks?:
+  navItems?:
     | T
     | {
         label?: T;
         url?: T;
         id?: T;
       };
-  navItems?:
+  untertitel?: T;
+  kopfLinks?:
     | T
     | {
         label?: T;
@@ -2484,4 +2962,4 @@ export interface Auth {
 
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}
-}
+}

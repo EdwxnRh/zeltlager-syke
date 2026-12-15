@@ -1,12 +1,11 @@
 import type { Metadata } from 'next/types'
 
-import { CollectionArchive } from '@/components/CollectionArchive'
+import Link from 'next/link'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import React from 'react'
 import { Search } from '@/search/Component'
 import PageClient from './page.client'
-import { CardPostData } from '@/components/Card'
 
 type Args = {
   searchParams: Promise<{
@@ -60,29 +59,33 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   })
 
   return (
-    <div className="pt-24 pb-24">
+    <section className="band subhead">
       <PageClient />
-      <div className="container mb-16">
-        <div className="prose dark:prose-invert max-w-none text-center">
-          <h1 className="mb-8 lg:mb-16">Search</h1>
-
-          <div className="max-w-[50rem] mx-auto">
-            <Search />
-          </div>
+      <div className="wrap postwrap">
+        <h1 className="hd">Suche.</h1>
+        <div className="searchbox">
+          <Search initialValue={query || ''} />
         </div>
+        {query && posts.docs.length === 0 && <p className="empty">Leider nichts gefunden zu „{query}“.</p>}
+        {posts.docs.length > 0 && (
+          <ul className="results">
+            {posts.docs.map((d, i) => (
+              <li key={i}>
+                <Link href={`/posts/${d.slug}`}>
+                  <b>{d.title}</b>
+                  {d.meta?.description && <span>{d.meta.description}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-
-      {posts.totalDocs > 0 ? (
-        <CollectionArchive posts={posts.docs as CardPostData[]} />
-      ) : (
-        <div className="container">No results found.</div>
-      )}
-    </div>
+    </section>
   )
 }
 
 export function generateMetadata(): Metadata {
   return {
-    title: `Payload Website Template Search`,
+    title: 'Suche',
   }
 }

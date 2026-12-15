@@ -16,6 +16,7 @@ const dirname = path.dirname(filename)
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'Bild / Datei', plural: 'Medien' },
   folders: true,
   access: {
     create: authenticated,
@@ -26,11 +27,14 @@ export const Media: CollectionConfig = {
   fields: [
     {
       name: 'alt',
+      label: 'Bildbeschreibung (für Screenreader)',
       type: 'text',
+      admin: { description: 'Kurz beschreiben, was zu sehen ist, z. B. „Kinder beim Kanufahren auf dem See“.' },
       //required: true,
     },
     {
       name: 'caption',
+      label: 'Bildunterschrift',
       type: 'richText',
       editor: lexicalEditor({
         features: ({ rootFeatures }) => {

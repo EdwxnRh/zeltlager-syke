@@ -17,6 +17,18 @@ const iconLabels: Record<string, string> = {
   euro: 'Euro',
   kid: 'Kind',
   cam: 'Kamera',
+  doc: 'Dokument',
+  heart: 'Herz',
+  shield: 'Schild (Sicherheit)',
+  star: 'Stern',
+  wave: 'Wasser / Schwimmen',
+  boot: 'Boot / Kanu',
+  mail: 'Brief',
+  pill: 'Medikament',
+  music: 'Musik',
+  bag: 'Tasche / Gepäck',
+  drop: 'Tropfen (Wasserschlacht)',
+  tel: 'Handy / Telefon',
 }
 
 /** Auswahlfeld für die gezeichneten Icons aus dem Lagerbuch-Design. */
@@ -30,7 +42,8 @@ export const iconField = (overrides: { name?: string; label?: string; defaultVal
     .map((value) => ({ label: iconLabels[value]!, value })),
 })
 
-export const markHint = 'Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben).'
+export const markHint =
+  'Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.'
 
 export const text = (name: string, label: string, extra: Partial<TextField> = {}): TextField =>
   ({ name, label, type: 'text', ...extra }) as TextField

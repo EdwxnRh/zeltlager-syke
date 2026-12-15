@@ -1,16 +1,9 @@
 import React from 'react'
 
 import type { LbKontaktBlock } from '@/payload-types'
-import { Media } from '@/components/Media'
 import { Marked } from '@/components/Lagerbuch/Marked'
+import { Head, Section, type Tone } from '@/components/Lagerbuch/Section'
 import { getCachedGlobal } from '@/utilities/getGlobals'
-
-const Silhouette: React.FC<{ fill: string }> = ({ fill }) => (
-  <svg aria-hidden="true" viewBox="0 0 76 80">
-    <circle cx="38" cy="32" fill={fill} r="14" />
-    <path d="M12 80c2-18 14-26 26-26s24 8 26 26Z" fill={fill} />
-  </svg>
-)
 
 /** Macht E-Mail-Adressen und Telefonnummern in einer Zeile anklickbar. */
 const Line: React.FC<{ text: string }> = ({ text }) => {
@@ -33,39 +26,42 @@ const Line: React.FC<{ text: string }> = ({ text }) => {
 
 const monthFmt = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })
 const dayFmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', timeZone: 'Europe/Berlin' })
+const EMAIL = /^[\w.+-]+@[\w-]+\.[\w.-]+$/
+const PHONE = /^(?:\+49|0)[\d\s/-]{6,}\d$/
 
-export const LbKontakt: React.FC<LbKontaktBlock> = async ({ anker, titel, text, karten, kalender }) => {
+/** Erste Zeile mit E-Mail oder Telefonnummer wird groß gezeigt, der Rest klein darunter. */
+const split = (details?: string | null) => {
+  const lines = (details || '').split('\n').map((l) => l.trim()).filter(Boolean)
+  const idx = lines.findIndex((l) => EMAIL.test(l) || PHONE.test(l))
+  return { main: idx >= 0 ? lines[idx]! : null, rest: lines.filter((_, i) => i !== idx) }
+}
+
+export const LbKontakt: React.FC<LbKontaktBlock & Tone> = async ({ alt, anker, titel, text, karten, kalender }) => {
   const lager = await getCachedGlobal('lager', 0)()
   const beginn = lager?.beginn ? new Date(lager.beginn) : null
-
   return (
-    <section className="band mist" id={anker || undefined}>
-      <svg aria-hidden="true" className="wavetop" preserveAspectRatio="none" viewBox="0 0 1440 28">
-        <path d="M0 0h1440v12c-140 10-260 0-400 6S760 26 620 14 300 2 0 14Z" fill="#fff" />
-      </svg>
+    <Section alt={alt} id={anker}>
       <div className="wrap">
-        <h2>{titel}</h2>
-        {text && (
-          <p style={{ color: 'var(--muted)' }}>
-            <Marked text={text} />
-          </p>
-        )}
+        <Head lead={text} title={titel} />
         <div className="contact">
-          {karten?.map((k, i) => (
-            <div className="ccard" key={k.id || i}>
-              <div className="avatar" style={i % 2 ? { background: '#cfe1d7' } : undefined}>
-                {k.foto && typeof k.foto === 'object' ? (
-                  <Media fill imgClassName="avatar-img" resource={k.foto} size="80px" />
+          {karten?.map((k, i) => {
+            const sos = /notf[aä]ll/i.test(k.rolle || '')
+            const { main, rest } = split(k.details)
+            const href = main ? (EMAIL.test(main) ? `mailto:${main}` : `tel:${main.replace(/[^\d+]/g, '')}`) : null
+            return (
+              <div className={`tile rv${sos ? ' sos' : ''}`} key={k.id || i}>
+                {k.rolle && <span className="lbl">{k.rolle}</span>}
+                {main && href ? (
+                  <a className="val" href={href}>
+                    {main}
+                  </a>
                 ) : (
-                  <Silhouette fill={i % 2 ? '#fff' : '#f3f5f2'} />
+                  <span className="val">{k.name}</span>
                 )}
-              </div>
-              <div>
-                {k.rolle && <small>{k.rolle}</small>}
-                <h3>{k.name}</h3>
-                {k.details && (
-                  <p>
-                    {k.details.split('\n').map((line, li) => (
+                {main && k.name && <p className="who">{k.name}</p>}
+                {rest.length > 0 && (
+                  <p className="foot">
+                    {rest.map((line, li) => (
                       <React.Fragment key={li}>
                         {li > 0 && <br />}
                         <Line text={line} />
@@ -74,15 +70,13 @@ export const LbKontakt: React.FC<LbKontaktBlock> = async ({ anker, titel, text, 
                   </p>
                 )}
               </div>
-            </div>
-          ))}
+            )
+          })}
           {kalender?.anzeigen && beginn && (
-            <div className="cal">
-              <div className="leaf">
-                <span>{monthFmt.format(beginn)}</span>
-                <b>{dayFmt.format(beginn)}.</b>
-              </div>
-              {kalender.titel && <p className="hand">{kalender.titel}</p>}
+            <div className="tile cal rv">
+              <span className="lbl">{monthFmt.format(beginn)}</span>
+              <span className="num">{dayFmt.format(beginn)}.</span>
+              {kalender.titel && <h3>{kalender.titel}</h3>}
               {kalender.text && (
                 <p>
                   <Marked text={kalender.text} />
@@ -92,6 +86,6 @@ export const LbKontakt: React.FC<LbKontaktBlock> = async ({ anker, titel, text, 
           )}
         </div>
       </div>
-    </section>
+    </Section>
   )
 }

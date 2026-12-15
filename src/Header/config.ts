@@ -12,19 +12,24 @@ export const Header: GlobalConfig = {
     read: () => true,
   },
   fields: [
-    text('untertitel', 'Handschriftliche Zeile unter dem Logo', { defaultValue: 'seit über zwanzig Sommern' }),
-    simpleLinks('kopfLinks', 'Kleine Links ganz oben rechts', { maxRows: 5 }),
-    simpleLinks('navItems', 'Hauptmenü', { maxRows: 7 }),
+    simpleLinks('navItems', 'Hauptmenü (oberste, kleine Leiste)', { maxRows: 8 }),
+    text('untertitel', 'Titel der Abschnittsleiste', {
+      admin: {
+        description:
+          'Die Leiste unter dem Hauptmenü bleibt beim Scrollen stehen. Links steht dieser Titel (leer = „Zeltlager“ plus Lagerjahr), rechts die Abschnitts-Links und der Anmelde-Button.',
+      },
+    }),
+    simpleLinks('kopfLinks', 'Links in der Abschnittsleiste', { maxRows: 6 }),
     {
       type: 'row',
       fields: [
-        text('kontaktText', 'Zweiter Button: Text', { defaultValue: 'Kontakt', admin: { width: '33%' } }),
-        urlField('kontaktLink', 'Zweiter Button: Ziel', { defaultValue: '/#kontakt', admin: { width: '33%' } }),
+        text('kontaktText', 'Zusätzlicher Link im Handy-Menü: Text (leer = keiner)', { admin: { width: '33%' } }),
+        urlField('kontaktLink', 'Zusätzlicher Link: Ziel', { defaultValue: '/#kontakt', admin: { width: '33%' } }),
         text('anmeldeText', 'Anmelde-Button: Text', {
           defaultValue: 'Kind anmelden',
           admin: {
             width: '34%',
-            description: 'Führt zum Anmeldeformular aus den Zeltlager-Infos, sonst zum Abschnitt „Das Zeltlager“.',
+            description: 'Führt zum Anmeldeformular aus den Zeltlager-Infos, sonst zum Abschnitt „Anmelden“ am Ende der Startseite.',
           },
         }),
       ],

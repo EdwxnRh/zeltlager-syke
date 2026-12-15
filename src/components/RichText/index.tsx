@@ -21,6 +21,7 @@ import type {
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { cn } from '@/utilities/ui'
+import { Marked } from '@/components/Lagerbuch/Marked'
 
 type NodeTypes =
   | DefaultNodeTypes
@@ -38,6 +39,19 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  // ==Text== wird wie im restlichen Lagerbuch-Design gelb markiert
+  text: (args) => {
+    const { node } = args
+    if (!node.text.includes('==')) {
+      const fallback = defaultConverters.text
+      return typeof fallback === 'function' ? fallback(args) : node.text
+    }
+    let el: React.ReactNode = <Marked text={node.text} />
+    if (node.format & 1) el = <strong>{el}</strong>
+    if (node.format & 2) el = <em>{el}</em>
+    if (node.format & 8) el = <u>{el}</u>
+    return el
+  },
   blocks: {
     banner: ({ node }) => <BannerBlock className="col-start-2 mb-4" {...node.fields} />,
     mediaBlock: ({ node }) => (

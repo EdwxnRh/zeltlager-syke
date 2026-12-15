@@ -5,7 +5,7 @@ import { getPayload } from 'payload'
 import React from 'react'
 import RichText from '@/components/RichText'
 
-import { CollectionArchive } from '@/components/CollectionArchive'
+import { NewsGrid } from '@/components/Lagerbuch/News'
 
 export const ArchiveBlock: React.FC<
   ArchiveBlockProps & {
@@ -30,6 +30,7 @@ export const ArchiveBlock: React.FC<
       collection: 'posts',
       depth: 1,
       limit,
+      sort: '-publishedAt',
       ...(flattenedCategories && flattenedCategories.length > 0
         ? {
             where: {
@@ -53,13 +54,15 @@ export const ArchiveBlock: React.FC<
   }
 
   return (
-    <div className="my-16" id={`block-${id}`}>
-      {introContent && (
-        <div className="container mb-16">
-          <RichText className="ms-0 max-w-[48rem]" data={introContent} enableGutter={false} />
-        </div>
-      )}
-      <CollectionArchive posts={posts} />
-    </div>
+    <section className="band" id={`block-${id}`}>
+      <div className="wrap">
+        {introContent && (
+          <div className="textblock" style={{ marginBottom: 10 }}>
+            <RichText data={introContent} enableGutter={false} enableProse={false} />
+          </div>
+        )}
+        <NewsGrid posts={posts} />
+      </div>
+    </section>
   )
 }

@@ -1,74 +1,79 @@
 import React from 'react'
 
 import type { LbTagesablaufBlock } from '@/payload-types'
-import { Icon } from '@/components/Lagerbuch/Icons'
 import { Marked } from '@/components/Lagerbuch/Marked'
+import { Head, Section, type Tone } from '@/components/Lagerbuch/Section'
+import { DayGallery } from './Tagesablauf.client'
 
-const FlagIcon = () => (
-  <svg aria-hidden="true" viewBox="0 0 40 40">
-    <path d="M10 6v30" stroke="#fff" strokeLinecap="round" strokeWidth="3" />
-    <path d="M12 8h20l-5 7 5 7H12Z" fill="#e0644b" />
-  </svg>
-)
+/**
+ * Himmelsfarben vom Morgen bis in die Nacht, dazu der Sonnenstand (0 = Osten, 1 = Westen).
+ * Jeder Eintrag bekommt die Farbe, die zu seiner Position im Tag passt – egal wie viele Einträge es gibt.
+ */
+const SKY: { top: string; bottom: string; t: number; sun: string; night?: boolean; moon?: boolean }[] = [
+  { top: '#ffd9b5', bottom: '#fff3e8', t: 0.04, sun: '#ff9a5c' },
+  { top: '#ffe6bf', bottom: '#fffaf0', t: 0.18, sun: '#ffb648' },
+  { top: '#bfe1fb', bottom: '#f1f8fe', t: 0.36, sun: '#ffcf3f' },
+  { top: '#a9d6fa', bottom: '#eef7ff', t: 0.5, sun: '#ffd43b' },
+  { top: '#b8ddf7', bottom: '#f2f9ff', t: 0.62, sun: '#ffd23f' },
+  { top: '#a6d0f3', bottom: '#fff2d6', t: 0.76, sun: '#ffc53a' },
+  { top: '#fbbd85', bottom: '#ffe7c4', t: 0.92, sun: '#ff7d3a' },
+  { top: '#2f3470', bottom: '#b9647a', t: 0.99, sun: '#ff8f5a', night: true },
+  { top: '#060b22', bottom: '#1a2550', t: 0.3, sun: '#f3efdc', night: true, moon: true },
+]
 
-export const LbTagesablauf: React.FC<LbTagesablaufBlock> = ({ anker, titel, text, eintraege, notizen }) => (
-  <section className="band" id={anker || undefined}>
-    <div className="wrap two">
-      <div>
-        <h2>{titel}</h2>
-        {text && <p style={{ color: 'var(--muted)' }}>{text}</p>}
-        {eintraege && eintraege.length > 0 && (
-          <ol className="sched">
-            {eintraege.map((e, i) => (
-              <li key={e.id || i}>
-                <span className="dot">
-                  <Icon name={e.icon} />
-                </span>
-                <time>{e.zeit}</time>
-                <div>
-                  <b>{e.titel}</b>
-                  {e.text && (
-                    <span>
-                      <Marked text={e.text} />
-                    </span>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        )}
+export const LbTagesablauf: React.FC<LbTagesablaufBlock & Tone> = ({ alt, anker, titel, text, eintraege, notizen }) => {
+  const list = eintraege || []
+  const n = list.length
+  return (
+    <Section alt={alt} id={anker} style={{ paddingBottom: 'clamp(64px,8vw,104px)' }}>
+      <div className="wrap">
+        <Head lead={text} title={titel} />
       </div>
+      {n > 0 && (
+        <DayGallery label={`${titel}, seitlich scrollbar`}>
+          {list.map((e, i) => {
+            const s = SKY[n === 1 ? 0 : Math.round((i / (n - 1)) * (SKY.length - 1))]!
+            const x = 8 + s.t * 78
+            const y = s.moon ? 62 : 84 - Math.sin(Math.PI * s.t) * 26
+            return (
+              <article className={`card${s.night ? ' n' : ''}`} key={e.id || i} style={{ background: `linear-gradient(180deg,${s.top},${s.bottom})` }}>
+                <time>{e.zeit}</time>
+                <h3>{e.titel}</h3>
+                {e.text && (
+                  <p>
+                    <Marked text={e.text} />
+                  </p>
+                )}
+                <span
+                  aria-hidden="true"
+                  className="sun"
+                  style={{
+                    left: `calc(${x}% - 22px)`,
+                    top: `calc(${y}% - 22px)`,
+                    background: s.sun,
+                    ...(s.moon ? { boxShadow: 'inset -10px -4px 0 #b9b39a' } : {}),
+                  }}
+                />
+                <span aria-hidden="true" className="hill" style={{ background: s.night ? '#0f1c2e' : '#cfe3c8', opacity: s.night ? 0.9 : 0.8 }} />
+              </article>
+            )
+          })}
+        </DayGallery>
+      )}
       {notizen && notizen.length > 0 && (
-        <div className="sticky">
-          {notizen.map((n, i) =>
-            n.stil === 'weiss' ? (
-              <div className="aside alt" key={n.id || i}>
-                <span className="tape" style={{ background: 'rgba(224,100,75,.45)', transform: 'translateX(-50%) rotate(4deg)' }} />
-                <p className="hand">
-                  <svg aria-hidden="true" style={{ background: 'var(--pine)', borderRadius: '50%' }}>
-                    <use href="#i-phone" />
-                  </svg>
-                  {n.titel}
-                </p>
+        <div className="wrap">
+          <div className="notes">
+            {notizen.map((nz, i) => (
+              <div className={`tile rv${nz.stil === 'weiss' ? '' : ' navy'}`} key={nz.id || i}>
+                <h3>{nz.titel}</h3>
                 <p>
-                  <Marked text={n.text} />
+                  <Marked text={nz.text} />
                 </p>
               </div>
-            ) : (
-              <div className="aside" key={n.id || i}>
-                <span className="tape" />
-                <p className="hand">
-                  <FlagIcon />
-                  {n.titel}
-                </p>
-                <p>
-                  <Marked text={n.text} />
-                </p>
-              </div>
-            ),
-          )}
+            ))}
+          </div>
         </div>
       )}
-    </div>
-  </section>
-)
+    </Section>
+  )
+}

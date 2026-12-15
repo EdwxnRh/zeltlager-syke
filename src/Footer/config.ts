@@ -18,7 +18,7 @@ export const Footer: GlobalConfig = {
       name: 'spalten',
       label: 'Link-Spalten',
       type: 'array',
-      maxRows: 3,
+      maxRows: 4,
       admin: { components: { RowLabel: rowLabel(['titel'], 'Spalte') } },
       fields: [text('titel', 'Überschrift', { required: true }), simpleLinks('links', 'Links', { maxRows: 6 })],
     },

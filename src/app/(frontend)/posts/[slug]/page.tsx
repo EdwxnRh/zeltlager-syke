@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 
-import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
+import Link from 'next/link'
+import { Media } from '@/components/Media'
+import { NewsGrid, formatDatum } from '@/components/Lagerbuch/News'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
@@ -10,7 +12,6 @@ import RichText from '@/components/RichText'
 
 import type { Post } from '@/payload-types'
 
-import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
@@ -51,8 +52,11 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   if (!post) return <PayloadRedirects url={url} />
 
+  const hero = post.heroImage && typeof post.heroImage === 'object' ? post.heroImage : null
+  const related = (post.relatedPosts || []).filter((p): p is Post => typeof p === 'object' && p !== null)
+
   return (
-    <article className="pt-16 pb-16">
+    <article className="band subhead">
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -60,19 +64,32 @@ export default async function Post({ params: paramsPromise }: Args) {
 
       {draft && <LivePreviewListener />}
 
-      <PostHero post={post} />
-
-      <div className="flex flex-col items-center gap-4 pt-8">
-        <div className="container">
-          <RichText className="max-w-[48rem] mx-auto" data={post.content} enableGutter={false} />
-          {post.relatedPosts && post.relatedPosts.length > 0 && (
-            <RelatedPosts
-              className="mt-12 max-w-[52rem] lg:grid lg:grid-cols-subgrid col-start-1 col-span-3 grid-rows-[2fr]"
-              docs={post.relatedPosts.filter((post) => typeof post === 'object')}
-            />
-          )}
+      <div className="wrap postwrap">
+        <Link className="back" href="/posts">
+          ← Alle Neuigkeiten
+        </Link>
+        {post.publishedAt && (
+          <p className="postdate">
+            <time dateTime={post.publishedAt}>{formatDatum(post.publishedAt)}</time>
+          </p>
+        )}
+        <h1 className="hd">{post.title}</h1>
+        {post.meta?.description && <p className="lead">{post.meta.description}</p>}
+        {hero && (
+          <figure className="postimg">
+            <Media priority resource={hero} size="(max-width: 860px) 100vw, 820px" />
+          </figure>
+        )}
+        <div className="textblock postbody">
+          <RichText data={post.content} enableGutter={false} enableProse={false} />
         </div>
       </div>
+      {related.length > 0 && (
+        <div className="wrap" style={{ marginTop: 60 }}>
+          <h2>Mehr aus dem Lager</h2>
+          <NewsGrid posts={related} />
+        </div>
+      )}
     </article>
   )
 }
@@ -83,7 +100,7 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
   const decodedSlug = decodeURIComponent(slug)
   const post = await queryPostBySlug({ slug: decodedSlug })
 
-  return generateMeta({ doc: post })
+  return generateMeta({ doc: post, path: `/posts/${decodedSlug}` })
 }
 
 const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {

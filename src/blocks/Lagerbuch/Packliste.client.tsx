@@ -7,18 +7,27 @@ type Props = {
   storageKey: string
 }
 
-const Tick = () => (
-  <svg viewBox="0 0 18 18">
-    <path d="M3 9.5l4 4L15.5 3" />
-  </svg>
-)
+/** Passendes Symbol zum Gegenstand, nach Stichwort. */
+const ICONS: [RegExp, string][] = [
+  [/schlafsack|kissen|decke/i, 'sleep'],
+  [/matte|isomatte|luftmatratze/i, 'mat'],
+  [/regen|jacke|wetterfest|pulli|pullover/i, 'jacket'],
+  [/wechsel|kleidung|shirt|socken|unterw/i, 'shirt'],
+  [/bade|schwimm|handtuch/i, 'swim'],
+  [/schuh|stiefel|sandal/i, 'boot2'],
+  [/kopf|cap|mütze|hut/i, 'cap'],
+  [/sonne/i, 'sunc'],
+  [/insekt|mücke|zecke/i, 'bug'],
+  [/flasche|trink|becher/i, 'bottle'],
+  [/name|beschrift/i, 'tag'],
+  [/taschenlampe|lampe/i, 'sunc'],
+  [/rucksack|tasche|beutel/i, 'bag2'],
+]
+const iconFor = (item: string) => ICONS.find(([re]) => re.test(item))?.[1] || 'bag2'
 
 /** Abhakbare Packliste. Der Stand wird nur im Browser (localStorage) gespeichert. */
 export const PackChecklist: React.FC<Props> = ({ categories, documents, storageKey }) => {
-  const keys = useMemo(
-    () => categories.flatMap((c) => c.items.map((it) => `${c.name}::${it}`)),
-    [categories],
-  )
+  const keys = useMemo(() => categories.flatMap((c) => c.items.map((it) => `${c.name}::${it}`)), [categories])
   const [checked, setChecked] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
@@ -40,81 +49,68 @@ export const PackChecklist: React.FC<Props> = ({ categories, documents, storageK
 
   const total = keys.length
   const done = keys.filter((k) => checked[k]).length
-  const ratio = total ? done / total : 0
   const message =
     total && done === total
       ? 'Alles eingepackt. Das Abenteuer kann kommen!'
       : done >= total / 2 && done > 0
-        ? 'Mehr als die Hälfte geschafft!'
+        ? 'Mehr als die Hälfte geschafft.'
         : ''
 
   return (
     <>
-      <div aria-hidden="true" className="trail">
-        <svg className="path" preserveAspectRatio="none" viewBox="0 0 560 56">
-          <path
-            d="M10 38C120 10 220 50 330 26S480 30 540 22"
-            fill="none"
-            stroke="rgba(255,255,255,.25)"
-            strokeDasharray="2 12"
-            strokeLinecap="round"
-            strokeWidth="4"
-          />
-        </svg>
-        <svg className="walker" style={{ left: `calc(${(ratio * 92).toFixed(1)}% + 10px)` }} viewBox="0 0 40 40">
-          <path d="M20 2c10 0 16 6 16 16s-6 20-16 20S4 28 4 18 10 2 20 2Z" fill="#e0644b" />
-          <rect fill="#fff" height="15" rx="4" width="14" x="13" y="13" />
-          <path d="M16 13v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" strokeWidth="2.4" />
-          <rect fill="#e0644b" height="4" rx="1.5" width="8" x="16" y="18" />
-        </svg>
-        <svg className="goal" viewBox="0 0 46 46">
-          <path d="M23 6 42 40H4Z" fill="#fff" />
-          <path d="M23 20l6 20H17Z" fill="#1f4d3a" />
-          <path d="M23 6V0l7 2.5L23 5" fill="#f0b33a" />
-        </svg>
-      </div>
-      <p style={{ margin: '-14px 0 26px' }}>
-        <span className="count">
+      <div className="packbar">
+        <div aria-hidden="true" className="meter">
+          <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
+        </div>
+        <span aria-live="polite" className="count">
           {done} von {total} eingepackt
         </span>
-      </p>
-      <div className="cats">
-        {categories.map((c, ci) => (
-          <div className="cat" key={ci}>
-            <h3>{c.name}</h3>
-            {c.items.map((it, ii) => {
-              const key = `${c.name}::${it}`
-              const id = `pack-${ci}-${ii}`
-              return (
-                <label htmlFor={id} key={ii}>
-                  <input
-                    checked={!!checked[key]}
-                    id={id}
-                    onChange={(e) => update({ ...checked, [key]: e.target.checked })}
-                    type="checkbox"
-                  />
-                  <span className="box">
-                    <Tick />
-                  </span>
-                  <span className="it">{it}</span>
-                </label>
-              )
-            })}
-          </div>
-        ))}
+        <button className="linkbtn" onClick={() => update({})} type="button">
+          Zurücksetzen
+        </button>
       </div>
+      <div className="pack">
+        {categories.flatMap((c, ci) =>
+          c.items.map((it, ii) => {
+            const key = `${c.name}::${it}`
+            const id = `pk-${ci}-${ii}`
+            return (
+              <label htmlFor={id} key={id} title={c.name}>
+                <input checked={!!checked[key]} id={id} onChange={(e) => update({ ...checked, [key]: e.target.checked })} type="checkbox" />
+                <span className="ck" />
+                <svg aria-hidden="true" className="ico">
+                  <use href={`#i-${iconFor(it)}`} />
+                </svg>
+                {it}
+              </label>
+            )
+          }),
+        )}
+      </div>
+      <p aria-live="polite" className="done">
+        {message}
+      </p>
       <div className="packfoot">
-        <button className="reset" onClick={() => update({})} type="button">
-          Liste zurücksetzen
+        <button
+          className="linkbtn"
+          onClick={() => {
+            document.documentElement.classList.add('print-pack')
+            const after = () => {
+              document.documentElement.classList.remove('print-pack')
+              window.removeEventListener('afterprint', after)
+            }
+            window.addEventListener('afterprint', after)
+            window.print()
+          }}
+          type="button"
+        >
+          Packliste drucken
         </button>
         {documents.map((d, i) => (
-          <a className="reset doc" href={d.href} key={i} rel="noopener noreferrer" target="_blank">
-            ↓ {d.titel}
+          <a className="more" href={d.href} key={i} rel="noopener noreferrer" target="_blank">
+            {d.titel} herunterladen
           </a>
         ))}
-        <div aria-live="polite" className="done">
-          {message}
-        </div>
       </div>
     </>
   )

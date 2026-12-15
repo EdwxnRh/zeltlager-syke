@@ -1,5 +1,5 @@
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
-import { revalidateTag } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { rowLabel } from '@/fields/rowLabel'
 import { iconField, markHint, text, textarea } from '@/fields/lagerbuch'
@@ -8,6 +8,7 @@ const revalidateLager: GlobalAfterChangeHook = ({ doc, req: { payload, context }
   if (!context.disableRevalidate) {
     payload.logger.info('Revalidating Zeltlager-Infos')
     revalidateTag('global_lager', 'max')
+    revalidatePath('/llms.txt')
   }
   return doc
 }
@@ -60,7 +61,7 @@ export const Lager: GlobalConfig = {
     text('anmeldeLink', 'Link zum Anmeldeformular', {
       admin: {
         description:
-          'Adresse des Online-Anmeldeformulars (z. B. Google Formular). Leer lassen, solange die Anmeldung noch nicht offen ist: Dann führen die Anmelde-Buttons zum Abschnitt „Das Zeltlager“.',
+          'Adresse des Online-Anmeldeformulars (z. B. Google Formular). Leer lassen, solange die Anmeldung noch nicht offen ist: Dann führen die Anmelde-Buttons zum Abschnitt „Anmelden“ am Ende der Startseite.',
       },
     }),
     text('hinweisleiste', 'Hinweisleiste ganz oben', {
@@ -70,11 +71,11 @@ export const Lager: GlobalConfig = {
     }),
     {
       name: 'aufEinenBlick',
-      label: 'Notizzettel „Auf einen Blick“',
+      label: 'Kacheln „Auf einen Blick“',
       labels: { singular: 'Zeile', plural: 'Zeilen' },
       type: 'array',
       admin: {
-        description: `Die Zeilen auf dem Notizzettel neben den Infos zum Zeltlager. ${markHint}`,
+        description: `Die Kacheln im Abschnitt „Das Wichtigste“. Die Kachel mit dem Kalender-Symbol wird groß und dunkelblau. Erste Zeile der Angabe = große Überschrift (kurze Zahlen wie „105 €“ erscheinen extra groß), weitere Zeilen = kleiner Text darunter. ${markHint}`,
         initCollapsed: true,
         components: { RowLabel: rowLabel(['bezeichnung', 'wert'], 'Zeile') },
       },
@@ -82,7 +83,7 @@ export const Lager: GlobalConfig = {
         {
           type: 'row',
           fields: [
-            { ...iconField({ defaultValue: 'cal' }), admin: { width: '30%' } } as never,
+            { ...iconField({ defaultValue: 'cal' }), label: 'Art (Kalender = große Kachel)', admin: { width: '30%' } } as never,
             text('bezeichnung', 'Bezeichnung', { required: true, admin: { width: '30%' } }),
             textarea('wert', 'Angabe', { required: true, admin: { width: '40%', rows: 2 } }),
           ],

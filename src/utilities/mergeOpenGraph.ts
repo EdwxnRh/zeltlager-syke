@@ -3,10 +3,15 @@ import { getServerSideURL } from './getURL'
 
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
-  description: 'Zehn Tage Natur, Abenteuer und Freundschaft: das Sommer-Zeltlager der St. Paulus Kirchengemeinde Syke.',
+  locale: 'de_DE',
+  description:
+    'Zehn Tage Sommerfreizeit für Kinder von 8 bis 14 Jahren: Natur, Abenteuer und Freundschaft mit der St.-Paulus-Kirchengemeinde Syke.',
   images: [
     {
-      url: `${getServerSideURL()}/website-template-OG.webp`,
+      url: `${getServerSideURL()}/og.jpg`,
+      width: 1200,
+      height: 630,
+      alt: 'Zeltlager Syke: Banner mit Gitarre, Kreuz und Lagerfeuer',
     },
   ],
   siteName: 'Zeltlager Syke',

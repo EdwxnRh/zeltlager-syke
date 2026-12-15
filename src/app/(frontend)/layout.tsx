@@ -1,6 +1,6 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 
-import { Caveat, Outfit } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
@@ -12,21 +12,15 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
-import './lagerbuch.css'
+import './site.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
 // Schriften werden beim Build heruntergeladen und von der eigenen Domain
 // ausgeliefert (keine Verbindung zu Google beim Besuch der Seite).
-const outfit = Outfit({
+const inter = Inter({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-outfit',
-  display: 'swap',
-})
-const caveat = Caveat({
-  subsets: ['latin'],
-  weight: ['500', '700'],
-  variable: '--font-caveat',
+  variable: '--font-inter',
   display: 'swap',
 })
 
@@ -34,9 +28,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={`${outfit.variable} ${caveat.variable}`} data-theme="light" lang="de">
+    <html className={inter.variable} data-theme="light" lang="de">
       <head>
+        <link href="/favicon.ico" rel="icon" sizes="48x48" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
+        <link href="/llms.txt" rel="alternate" title="Kurzinfos für KI-Assistenten" type="text/plain" />
       </head>
       <body>
         <IconSprite />
@@ -48,7 +45,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           />
 
           <Header />
-          <main>{children}</main>
+          <main id="inhalt" tabIndex={-1}>
+            {children}
+          </main>
           <Footer />
         </Providers>
       </body>
@@ -63,6 +62,15 @@ export const metadata: Metadata = {
     template: '%s | Zeltlager Syke',
   },
   description:
-    'Zehn Tage Natur, Abenteuer und Freundschaft: das Sommer-Zeltlager der St. Paulus Kirchengemeinde Syke für Kinder von 8 bis 14 Jahren.',
+    'Zehn Tage Sommerfreizeit für Kinder von 8 bis 14 Jahren: Natur, Abenteuer und Freundschaft mit erfahrenen Teamer:innen der St.-Paulus-Kirchengemeinde Syke.',
+  applicationName: 'Zeltlager Syke',
+  robots: { index: true, follow: true, 'max-image-preview': 'large' },
   openGraph: mergeOpenGraph(),
+  other: { 'geo.region': 'DE-NI', 'geo.placename': 'Syke, Landkreis Diepholz' },
+  twitter: { card: 'summary_large_image' },
+  formatDetection: { telephone: false },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#fbfbfd',
 }

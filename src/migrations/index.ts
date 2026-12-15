@@ -1,5 +1,9 @@
 import * as migration_20261124_171550_initial from './20261124_171550_initial';
 import * as migration_20261206_201535_lagerbuch from './20261206_201535_lagerbuch';
+import * as migration_20261206_222627_programm_termine from './20261206_222627_programm_termine';
+import * as migration_20261213_151338_neuigkeiten from './20261213_151338_neuigkeiten';
+import * as migration_20261213_223905_apple_stil from './20261213_223905_apple_stil';
+import * as migration_20261215_155550_steckbrief from './20261215_155550_steckbrief';
 
 export const migrations = [
   {
@@ -10,6 +14,26 @@ export const migrations = [
   {
     up: migration_20261206_201535_lagerbuch.up,
     down: migration_20261206_201535_lagerbuch.down,
-    name: '20261206_201535_lagerbuch'
+    name: '20261206_201535_lagerbuch',
+  },
+  {
+    up: migration_20261206_222627_programm_termine.up,
+    down: migration_20261206_222627_programm_termine.down,
+    name: '20261206_222627_programm_termine',
+  },
+  {
+    up: migration_20261213_151338_neuigkeiten.up,
+    down: migration_20261213_151338_neuigkeiten.down,
+    name: '20261213_151338_neuigkeiten',
+  },
+  {
+    up: migration_20261213_223905_apple_stil.up,
+    down: migration_20261213_223905_apple_stil.down,
+    name: '20261213_223905_apple_stil',
+  },
+  {
+    up: migration_20261215_155550_steckbrief.up,
+    down: migration_20261215_155550_steckbrief.down,
+    name: '20261215_155550_steckbrief'
   },
 ];
