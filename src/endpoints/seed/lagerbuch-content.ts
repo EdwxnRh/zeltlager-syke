@@ -86,23 +86,14 @@ export const lagerData: Omit<Lager, 'id' | 'createdAt' | 'updatedAt'> = {
 
 export const headerData: Omit<Header, 'id' | 'createdAt' | 'updatedAt'> = {
   navItems: [
-    { label: 'Lager 2027', url: '#ueberblick' },
+    { label: 'Das Lager', url: '#ueberblick' },
     { label: 'Ein Tag', url: '#tag' },
-    { label: 'Eindrücke', url: '#eindruecke' },
-    { label: 'Team', url: '#team' },
     { label: 'Beitrag', url: '#beitrag' },
-    { label: 'Packliste', url: '#packliste' },
     { label: 'Fragen', url: '#fragen' },
     { label: 'Kontakt', url: '#kontakt' },
   ],
-  untertitel: 'Zeltlager 2027',
-  kopfLinks: [
-    { label: 'Überblick', url: '#ueberblick' },
-    { label: 'Tagesablauf', url: '#tag' },
-    { label: 'Beitrag', url: '#beitrag' },
-    { label: 'Steckbrief', url: '#steckbrief' },
-    { label: 'Fragen', url: '#fragen' },
-  ],
+  untertitel: null,
+  kopfLinks: [],
   kontaktText: 'Neuigkeiten',
   kontaktLink: '/posts',
   anmeldeText: 'Anmelden',

@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { Field, GlobalConfig } from 'payload'
 
 import { text, urlField } from '@/fields/lagerbuch'
 import { simpleLinks } from '@/fields/simpleLink'
@@ -12,14 +12,10 @@ export const Header: GlobalConfig = {
     read: () => true,
   },
   fields: [
-    simpleLinks('navItems', 'Hauptmenü (oberste, kleine Leiste)', { maxRows: 8 }),
-    text('untertitel', 'Titel der Abschnittsleiste', {
-      admin: {
-        description:
-          'Die Leiste unter dem Hauptmenü bleibt beim Scrollen stehen. Links steht dieser Titel (leer = „Zeltlager“ plus Lagerjahr), rechts die Abschnitts-Links und der Anmelde-Button.',
-      },
-    }),
-    simpleLinks('kopfLinks', 'Links in der Abschnittsleiste', { maxRows: 6 }),
+    simpleLinks('navItems', 'Menü (höchstens 5 Links, auf dem Handy im Menü-Button)', { maxRows: 5 }),
+    // Früher eine zweite, klebende Leiste. Nicht mehr angezeigt, Felder bleiben für die Datenbank.
+    text('untertitel', 'Titel der Abschnittsleiste (nicht mehr genutzt)', { admin: { hidden: true } }),
+    { ...simpleLinks('kopfLinks', 'Links in der Abschnittsleiste (nicht mehr genutzt)'), admin: { hidden: true } } as Field,
     {
       type: 'row',
       fields: [

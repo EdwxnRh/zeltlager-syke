@@ -41,7 +41,7 @@ export async function Footer() {
           </p>
           <Link aria-label="Zeltlager Syke, zur Startseite" href="/">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="Zeltlager Syke" className="fbanner" height={40} src="/zeltlager-banner.svg" width={132} />
+            <img alt="Zeltlager Syke" className="fbanner" height={88} src="/logo-navy.png" width={88} />
           </Link>
         </div>
       </div>

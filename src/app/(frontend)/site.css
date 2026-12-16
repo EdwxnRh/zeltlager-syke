@@ -82,17 +82,20 @@ mark.ph { background: #fff1b8; color: inherit; border-radius: 3px; padding: 0 0.
 .linkbtn { background: none; border: 0; color: var(--acc); font: 400 14px var(--font); cursor: pointer; min-height: 44px; padding: 0; }
 .linkbtn:hover { text-decoration: underline; }
 
-/* Kopfbereich: globale Leiste, darunter die klebende Abschnittsleiste */
+/* Kopfbereich: eine klebende Leiste */
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: var(--acc); color: #fff; padding: 10px 16px; border-radius: 10px; }
 .skip:focus { top: 12px; }
 .note { font-size: 12px; color: var(--mute); text-align: center; padding: 9px 16px; background: var(--alt); }
-.gnav { position: relative; z-index: 31; background: var(--nav); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
-.gnav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 44px; }
+.gnav { position: sticky; top: 0; z-index: 31; background: var(--nav); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, 0.1); }
+.gnav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 52px; }
+.gnav-end { display: flex; align-items: center; gap: 8px; }
+.gnav .btn { min-height: 30px; padding: 0 14px; font-size: 13px; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
-.brand svg { width: 20px; height: 20px; flex: none; }
-.gnav .wrap > nav ul { display: flex; gap: clamp(18px, 3vw, 36px); list-style: none; margin: 0; padding: 0; }
-.gnav .wrap > nav a { color: var(--ink); font-size: 12px; opacity: 0.8; white-space: nowrap; }
+.brand img { display: block; height: 20px; width: auto; }
+.gnav .wrap > nav { margin-left: auto; }
+.gnav .wrap > nav ul { display: flex; gap: clamp(20px, 3vw, 32px); list-style: none; margin: 0; padding: 0; }
+.gnav .wrap > nav a { color: var(--ink); font-size: 13px; opacity: 0.8; white-space: nowrap; }
 .gnav .wrap > nav a:hover { opacity: 1; text-decoration: none; }
 .menubtn { display: none; width: 44px; height: 44px; margin-right: -12px; border: 0; background: none; color: var(--ink); cursor: pointer; place-items: center; }
 .burger { width: 17px; height: 10px; position: relative; display: block; }
@@ -100,7 +103,7 @@ mark.ph { background: #fff1b8; color: inherit; border-radius: 3px; padding: 0 0.
 .burger i:nth-child(1) { top: 0; } .burger i:nth-child(2) { display: none; } .burger i:nth-child(3) { top: 8.7px; }
 .menubtn[aria-expanded='true'] .burger i:nth-child(1) { top: 4.35px; transform: rotate(45deg); }
 .menubtn[aria-expanded='true'] .burger i:nth-child(3) { top: 4.35px; transform: rotate(-45deg); }
-.mnav { position: absolute; top: 44px; left: 0; right: 0; max-height: calc(100dvh - 44px); overflow-y: auto; background: #fbfbfd; border-bottom: 1px solid var(--line); padding: 8px max(22px, env(safe-area-inset-left, 0px)) 28px; z-index: 31; }
+.mnav { position: absolute; top: 52px; left: 0; right: 0; max-height: calc(100dvh - 52px); overflow-y: auto; background: #fbfbfd; border-bottom: 1px solid var(--line); padding: 8px max(22px, env(safe-area-inset-left, 0px)) 28px; z-index: 31; }
 .mnav[hidden] { display: none; }
 .mnav ul { list-style: none; margin: 0; padding: 0; }
 .mnav a { display: block; padding: 10px 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
@@ -108,15 +111,6 @@ mark.ph { background: #fff1b8; color: inherit; border-radius: 3px; padding: 0 0.
 .mnav .mextra { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line2); }
 .mnav .mextra a { font-size: 17px; font-weight: 400; color: var(--mute); padding: 7px 0; }
 html.menu-open .gnav { background: #fbfbfd; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.snav { position: sticky; top: 0; z-index: 30; background: var(--nav); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, 0.12); }
-.snav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 52px; }
-.snav b { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); }
-.snav b a { color: inherit; }
-.snav b a:hover { text-decoration: none; }
-.snav nav { display: flex; align-items: center; gap: 24px; }
-.snav nav a:not(.btn) { color: var(--ink); font-size: 12px; opacity: 0.8; white-space: nowrap; }
-.snav nav a:not(.btn):hover { opacity: 1; text-decoration: none; }
-.snav .btn { min-height: 28px; padding: 0 12px; font-size: 12px; }
 
 /* Hero */
 .hero { text-align: center; padding: clamp(48px, 7vw, 88px) 0 clamp(72px, 9vw, 120px); background: #fbfbfd; overflow: hidden; }
@@ -233,16 +227,18 @@ html.menu-open .gnav { background: #fbfbfd; backdrop-filter: none; -webkit-backd
 .team p { color: var(--mute); font-size: 16px; margin-top: 10px; }
 
 /* Tagesablauf als Galerie */
-.gal { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(22px, calc((100vw - 980px) / 2)); padding: clamp(40px, 5vw, 56px) max(22px, calc((100vw - 980px) / 2)) 8px; scrollbar-width: none; }
+/* Tagesablauf: kompakte Wischkarten mit kleinem Himmel */
+.gal { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(22px, calc((100vw - 980px) / 2)); padding: clamp(36px, 4.5vw, 48px) max(22px, calc((100vw - 980px) / 2)) 8px; scrollbar-width: none; }
 .gal::-webkit-scrollbar { display: none; }
 .gal:focus-visible { outline-offset: -3px; }
-.card { flex: 0 0 min(80vw, 320px); height: 500px; border-radius: var(--r); padding: 28px 30px; scroll-snap-align: start; display: flex; flex-direction: column; position: relative; overflow: hidden; color: #1d1d1f; }
-.card time { font-size: 14px; font-weight: 600; opacity: 0.62; position: relative; }
-.card h3 { font-size: 26px; line-height: 1.12; margin-top: 6px; color: inherit; position: relative; }
-.card p { font-size: 15px; line-height: 1.45; margin-top: 10px; opacity: 0.75; max-width: 250px; position: relative; }
-.card.n { color: #f5f5f7; }
-.card .sun { position: absolute; width: 44px; height: 44px; border-radius: 50%; }
-.card .hill { position: absolute; left: -10%; right: -10%; bottom: -60px; height: 120px; border-radius: 50%; }
+.card { flex: 0 0 min(72vw, 256px); border-radius: 22px; padding: 10px 10px 24px; scroll-snap-align: start; background: #fff; display: flex; flex-direction: column; }
+.band:not(.alt) .card { background: var(--alt); }
+.cardsky { position: relative; height: 104px; border-radius: 14px; overflow: hidden; margin-bottom: 18px; }
+.cardsky .sun { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; }
+.cardsky .hill { position: absolute; left: -12%; right: -12%; bottom: -34px; height: 60px; border-radius: 50%; }
+.card time { font-size: 13px; font-weight: 600; color: var(--acc); padding: 0 14px; font-variant-numeric: tabular-nums; }
+.card h3 { font-size: 19px; line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; margin-top: 4px; padding: 0 14px; }
+.card p { font-size: 14px; line-height: 1.45; color: var(--mute); margin-top: 6px; padding: 0 14px; }
 .galnav { display: flex; gap: 16px; justify-content: flex-end; padding: 20px max(22px, calc((100vw - 980px) / 2)) 0; }
 .galnav button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--line2); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; transition: background 0.2s; }
 .alt .galnav button { background: #e3e3e8; }
@@ -372,7 +368,7 @@ a.doc:hover .doctxt b { color: var(--acc); }
 .sitefoot a { color: var(--mute); }
 .sitefoot a:hover { color: var(--ink); }
 .sitefoot .fbottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 18px; flex-wrap: wrap; }
-.sitefoot .fbanner { width: 132px; height: auto; display: block; }
+.sitefoot .fbanner { width: 88px; height: 88px; display: block; }
 
 /* Unterseiten */
 .subhead { padding-top: clamp(56px, 8vw, 96px); }
@@ -416,7 +412,6 @@ a.doc:hover .doctxt b { color: var(--acc); }
 @media (max-width: 833px) {
   .gnav .wrap > nav { display: none; }
   .menubtn { display: grid; }
-  .snav nav a:not(.btn) { display: none; }
   .bento .s2, .bento .s3 { grid-column: span 3; }
   .bento .s4 { grid-column: span 6; }
   .team, .pay, .contact { grid-template-columns: minmax(0, 1fr); }
@@ -441,10 +436,8 @@ a.doc:hover .doctxt b { color: var(--acc); }
   .prices { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .price { padding: 26px 20px; }
   .answer { padding-right: 0; }
-  .snav b { font-size: 19px; }
   .banner { width: 118%; max-width: none; margin-left: -9%; }
   .spec div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .card { height: 440px; }
   .dates li { grid-template-columns: minmax(0, 1fr); }
   .dates .leaf b { font-size: 36px; }
   .contact .tile { min-height: 0; }
@@ -454,11 +447,11 @@ a.doc:hover .doctxt b { color: var(--acc); }
 
 /* Drucken: nur Inhalte, Packliste auf Wunsch allein */
 @media print {
-  .note, .gnav, .snav, .mnav, .skip, .sitefoot, .galnav, .packbar, .packfoot, .icsbtn, .allcal, .ctas, .chips, .photoband, .cdwrap, .ph-img, nextjs-portal { display: none !important; }
+  .note, .gnav, .mnav, .skip, .sitefoot, .galnav, .packbar, .packfoot, .icsbtn, .allcal, .ctas, .chips, .photoband, .cdwrap, .ph-img, nextjs-portal { display: none !important; }
   .band { padding: 18px 0; }
   .rv { animation: none !important; opacity: 1 !important; transform: none !important; }
   .gal { overflow: visible; flex-wrap: wrap; padding: 0; }
-  .card { height: auto; flex: 1 1 45%; }
+  .card { flex: 1 1 30%; }
   .print-pack main > *:not(.packsec) { display: none !important; }
   .print-pack .packsec { padding: 0; }
   .print-pack .pack label { box-shadow: inset 0 0 0 1px #ccc; }

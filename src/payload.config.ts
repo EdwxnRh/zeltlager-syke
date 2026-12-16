@@ -41,7 +41,7 @@ export default buildConfig({
     user: Users.slug,
     meta: {
       titleSuffix: ' – Zeltlager Syke',
-      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/favicon.svg' }],
+      icons: [{ rel: 'icon', type: 'image/png', url: '/favicon-96.png' }],
     },
     livePreview: {
       breakpoints: [
@@ -81,7 +81,10 @@ export default buildConfig({
       collections: {
         media: true,
       },
-      token: process.env.BLOB_READ_WRITE_TOKEN || '',
+      // Dateien gehen direkt vom Browser zu Vercel Blob. So greift Vercels Grenze von 4,5 MB
+      // pro Anfrage nicht, und auch große Handyfotos lassen sich hochladen.
+      clientUploads: true,
+      token: process.env.ZBLOB_READ_WRITE_TOKEN || '',
     }),
   ],
   globals: [Lager, Header, Footer],

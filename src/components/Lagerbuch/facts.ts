@@ -102,7 +102,7 @@ export const jsonLd = (url: string, lager: Lager | null, facts: HomeFacts, title
     name: ORG.name,
     alternateName: ORG.alternateName,
     url: `${base}/`,
-    logo: `${base}/zeltlager-banner.svg`,
+    logo: `${base}/logo.png`,
     image: `${base}/og.jpg`,
     description: `Ehrenamtlich organisiertes Kinder- und Jugendzeltlager der ${ORG.parent}.`,
     address,

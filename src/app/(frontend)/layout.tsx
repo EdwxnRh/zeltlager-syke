@@ -31,7 +31,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html className={inter.variable} data-theme="light" lang="de">
       <head>
         <link href="/favicon.ico" rel="icon" sizes="48x48" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/favicon-96.png" rel="icon" sizes="96x96" type="image/png" />
+        <link href="/site.webmanifest" rel="manifest" />
         <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
         <link href="/llms.txt" rel="alternate" title="Kurzinfos für KI-Assistenten" type="text/plain" />
       </head>

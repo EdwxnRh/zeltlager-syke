@@ -18,14 +18,14 @@ const SKY: { top: string; bottom: string; t: number; sun: string; night?: boolea
   { top: '#a6d0f3', bottom: '#fff2d6', t: 0.76, sun: '#ffc53a' },
   { top: '#fbbd85', bottom: '#ffe7c4', t: 0.92, sun: '#ff7d3a' },
   { top: '#2f3470', bottom: '#b9647a', t: 0.99, sun: '#ff8f5a', night: true },
-  { top: '#060b22', bottom: '#1a2550', t: 0.3, sun: '#f3efdc', night: true, moon: true },
+  { top: '#060b22', bottom: '#1a2550', t: 0.72, sun: '#f3efdc', night: true, moon: true },
 ]
 
 export const LbTagesablauf: React.FC<LbTagesablaufBlock & Tone> = ({ alt, anker, titel, text, eintraege, notizen }) => {
   const list = eintraege || []
   const n = list.length
   return (
-    <Section alt={alt} id={anker} style={{ paddingBottom: 'clamp(64px,8vw,104px)' }}>
+    <Section alt={alt} id={anker}>
       <div className="wrap">
         <Head lead={text} title={titel} />
       </div>
@@ -33,10 +33,22 @@ export const LbTagesablauf: React.FC<LbTagesablaufBlock & Tone> = ({ alt, anker,
         <DayGallery label={`${titel}, seitlich scrollbar`}>
           {list.map((e, i) => {
             const s = SKY[n === 1 ? 0 : Math.round((i / (n - 1)) * (SKY.length - 1))]!
-            const x = 8 + s.t * 78
-            const y = s.moon ? 62 : 84 - Math.sin(Math.PI * s.t) * 26
+            const x = 10 + s.t * 80
+            const y = s.moon ? 34 : 78 - Math.sin(Math.PI * s.t) * 46
             return (
-              <article className={`card${s.night ? ' n' : ''}`} key={e.id || i} style={{ background: `linear-gradient(180deg,${s.top},${s.bottom})` }}>
+              <article className="card" key={e.id || i}>
+                <div aria-hidden="true" className="cardsky" style={{ background: `linear-gradient(180deg,${s.top},${s.bottom})` }}>
+                  <span
+                    className="sun"
+                    style={{
+                      left: `${x}%`,
+                      top: `${y}%`,
+                      background: s.sun,
+                      ...(s.moon ? { boxShadow: 'inset -7px -3px 0 #b9b39a' } : {}),
+                    }}
+                  />
+                  <span className="hill" style={{ background: s.night ? '#0f1c2e' : '#cfe3c8' }} />
+                </div>
                 <time>{e.zeit}</time>
                 <h3>{e.titel}</h3>
                 {e.text && (
@@ -44,17 +56,6 @@ export const LbTagesablauf: React.FC<LbTagesablaufBlock & Tone> = ({ alt, anker,
                     <Marked text={e.text} />
                   </p>
                 )}
-                <span
-                  aria-hidden="true"
-                  className="sun"
-                  style={{
-                    left: `calc(${x}% - 22px)`,
-                    top: `calc(${y}% - 22px)`,
-                    background: s.sun,
-                    ...(s.moon ? { boxShadow: 'inset -10px -4px 0 #b9b39a' } : {}),
-                  }}
-                />
-                <span aria-hidden="true" className="hill" style={{ background: s.night ? '#0f1c2e' : '#cfe3c8', opacity: s.night ? 0.9 : 0.8 }} />
               </article>
             )
           })}

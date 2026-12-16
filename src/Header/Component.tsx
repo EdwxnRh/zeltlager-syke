@@ -13,9 +13,7 @@ export async function Header() {
   ])
   const anmelden = { label: header?.anmeldeText || 'Kind anmelden', ...linkProps(anmeldeHref(lager?.anmeldeLink)) }
   const nav = (header?.navItems || []).map((l) => ({ label: l.label, ...linkProps(l.url) }))
-  const sections = (header?.kopfLinks || []).map((l) => ({ label: l.label, ...linkProps(l.url) }))
   const extra = header?.kontaktText ? [{ label: header.kontaktText, ...linkProps(header.kontaktLink) }] : []
-  const title = header?.untertitel?.trim() || `Zeltlager ${lager?.jahr || ''}`.trim()
 
   return (
     <>
@@ -30,7 +28,8 @@ export async function Header() {
       <header className="gnav">
         <div className="wrap">
           <Link aria-label="Zeltlager Syke, zur Startseite" className="brand" href="/">
-            Zeltlager Syke
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img alt="Zeltlager Syke" height={20} src="/wortmarke.png" width={154} />
           </Link>
           {nav.length > 0 && (
             <nav aria-label="Hauptnavigation">
@@ -45,26 +44,14 @@ export async function Header() {
               </ul>
             </nav>
           )}
-          <MobileMenu extra={extra} links={nav} />
-        </div>
-      </header>
-      <div className="snav">
-        <div className="wrap">
-          <b>
-            <a href="/#top">{title}</a>
-          </b>
-          <nav aria-label={`Abschnitte ${title}`}>
-            {sections.map((l, i) => (
-              <a href={l.href} key={i} rel={l.rel} target={l.target}>
-                {l.label}
-              </a>
-            ))}
+          <div className="gnav-end">
             <a className="btn" href={anmelden.href} rel={anmelden.rel} target={anmelden.target}>
               {anmelden.label}
             </a>
-          </nav>
+            <MobileMenu extra={extra} links={nav} />
+          </div>
         </div>
-      </div>
+      </header>
     </>
   )
 }
