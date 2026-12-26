@@ -8,6 +8,7 @@ import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { lagerbuchBlocks } from '../../blocks/Lagerbuch/config'
+import { bild, text } from '../../fields/lagerbuch'
 import { slugField } from 'payload'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -36,6 +37,7 @@ export const Pages: CollectionConfig<'pages'> = {
   defaultPopulate: {
     title: true,
     slug: true,
+    vorschau: true,
   },
   admin: {
     defaultColumns: ['title', 'slug', 'updatedAt'],
@@ -83,6 +85,18 @@ export const Pages: CollectionConfig<'pages'> = {
             },
           ],
           label: 'Inhalt',
+        },
+        {
+          name: 'vorschau',
+          label: 'Vorschau',
+          description: 'So erscheint die Seite unter „Weiterlesen“ auf anderen Seiten und in der Suche bei den Fragen.',
+          fields: [
+            text('text', 'Kurzer Satz'),
+            bild(),
+            text('suchworte', 'Suchwörter', {
+              admin: { description: 'Wörter, bei denen die Suche auf „Fragen und Kontakt“ diese Seite vorschlägt.' },
+            }),
+          ],
         },
         {
           name: 'meta',

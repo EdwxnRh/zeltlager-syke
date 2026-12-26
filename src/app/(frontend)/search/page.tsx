@@ -59,10 +59,10 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
   })
 
   return (
-    <section className="band subhead">
+    <section className="teil rand hell">
       <PageClient />
-      <div className="wrap postwrap">
-        <h1 className="hd">Suche.</h1>
+      <div className="lesetext">
+        <h1>Suche</h1>
         <div className="searchbox">
           <Search initialValue={query || ''} />
         </div>

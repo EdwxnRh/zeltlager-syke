@@ -1,235 +1,383 @@
-import type { Block, Field } from 'payload'
+import type { ArrayField, Block, Field, SelectField } from 'payload'
 import { HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 
-import { iconField, markHint, text, textarea, urlField } from '@/fields/lagerbuch'
+import { bild, knopf, markHint, symbolField, text, textarea, urlField } from '@/fields/lagerbuch'
 import { rowLabel } from '@/fields/rowLabel'
 
 /**
- * Die Abschnitte der Startseite.
+ * Die Abschnitte der Website im Entwurf „Im Grünen“.
  * Jeder Abschnitt ist ein Block, den das Team im Admin bearbeiten,
- * umsortieren, ausblenden oder mehrfach verwenden kann.
+ * umsortieren oder mehrfach verwenden kann.
  */
 
-const anker = (defaultValue: string): Field =>
+const anker = (): Field =>
   text('anker', 'Sprungmarke', {
-    defaultValue,
-    admin: {
-      description: `Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#${defaultValue}“ direkt zu diesem Abschnitt springen.`,
-      position: 'sidebar',
-    },
+    admin: { description: 'Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.' },
   })
 
-const bild = (name: string, label: string, extra: Partial<Field> = {}): Field =>
-  ({ name, label, type: 'upload', relationTo: 'media', ...extra }) as Field
-
 const row = (...fields: Field[]): Field => ({ type: 'row', fields })
-const half = <T extends Field>(f: T): T => ({ ...f, admin: { ...(f.admin || {}), width: '50%' } })
+const breit = <T extends Field>(width: string, f: T): T => ({ ...f, admin: { ...(f.admin || {}), width } }) as T
+const half = <T extends Field>(f: T): T => breit('50%', f)
+
+const schild = () => text('schild', 'Schräges Schildchen', { admin: { description: 'Ein bis zwei Wörter, optional.' } })
+const titel = (required = true) => text('titel', 'Überschrift', { required })
+const absatz = (name = 'text', label = 'Text') => textarea(name, label, { admin: { description: markHint } })
+
+const farbe = (defaultValue = 'hell'): SelectField => ({
+  name: 'farbe',
+  label: 'Hintergrund',
+  type: 'select',
+  defaultValue,
+  options: [
+    { label: 'Sehr helles Grün', value: 'hell' },
+    { label: 'Helles Grün', value: 'blatt' },
+    { label: 'Kräftiges Grün', value: 'gruen' },
+    { label: 'Dunkles Waldgrün', value: 'dunkel' },
+  ],
+})
+
+const liste = (name: string, label: string, zeile: string[], fields: Field[], extra: Partial<ArrayField> = {}): Field => ({
+  name,
+  label,
+  type: 'array',
+  fields,
+  ...extra,
+  admin: { initCollapsed: true, components: { RowLabel: rowLabel(zeile, 'Eintrag') }, ...extra.admin },
+})
+
+// ---------- Startseite ----------
 
 export const LbHero: Block = {
   slug: 'lbHero',
   interfaceName: 'LbHeroBlock',
-  labels: { singular: 'Titelbereich', plural: 'Titelbereiche' },
+  labels: { singular: 'Titelbereich der Startseite', plural: 'Titelbereiche' },
   fields: [
-    text('titel', 'Titel für Suchmaschinen und Screenreader', {
-      required: true,
-      defaultValue: 'Zeltlager Syke: da wo man Abenteuer erlebt',
-      admin: { description: 'Sichtbar ist das Zeltlager-Banner. Dieser Text wird vorgelesen und von Suchmaschinen gelesen.' },
-    }),
-    text('handschrift', 'Unterzeile', { defaultValue: 'Zehn Tage Natur, Abenteuer und Freundschaft für Kinder von 8 bis 14 Jahren.' }),
-    text('infozeile', 'Infozeile', {
-      admin: { description: `z. B. „Sommer 2027 · 6. bis 15. August · Ort ==folgt==“. ${markHint}` },
-    }),
-    row(half(text('buttonText', 'Button-Text')), half(urlField('buttonLink', 'Button-Link'))),
-    row(half(text('mehrText', 'Zweiter Link (Text)')), half(urlField('mehrLink', 'Zweiter Link'))),
-    bild('bild', 'Großes Foto unter dem Banner', {
-      admin: { description: 'Optional. Am besten ein breites Querformat-Foto (mind. 2000 px breit).' },
-    }),
-    text('bildunterschrift', 'Bildunterschrift (alt)', { admin: { hidden: true } }),
-    text('stempel', 'Stempel (alt)', { admin: { hidden: true } }),
+    titel(),
+    textarea('text', 'Text neben dem Button'),
+    bild('bild', 'Großes Bild', { admin: { description: 'Füllt den ganzen Bildschirm. Der Bildausschnitt folgt dem Fokuspunkt des Bildes.' } }),
+    row(half(text('kranzRechts', 'Text im Kreis rechts')), half(text('kranzLinks', 'Text im Kreis links (nur am Computer)'))),
   ],
 }
 
-export const LbIntro: Block = {
-  slug: 'lbIntro',
-  interfaceName: 'LbIntroBlock',
-  labels: { singular: 'Begrüßung', plural: 'Begrüßungen' },
+export const LbEckdaten: Block = {
+  slug: 'lbEckdaten',
+  interfaceName: 'LbEckdatenBlock',
+  labels: { singular: 'Eckdaten', plural: 'Eckdaten' },
   fields: [
-    anker('willkommen'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    textarea('einleitung', 'Einleitung (groß)', { required: true }),
-    textarea('text', 'Weiterer Text'),
-    {
-      name: 'zahlen',
-      label: 'Zahlen-Kärtchen',
-      type: 'array',
-      maxRows: 4,
-      admin: { components: { RowLabel: rowLabel(['zahl', 'text'], 'Kärtchen') } },
-      fields: [row(half(text('zahl', 'Zahl', { required: true })), half(text('text', 'Beschriftung', { required: true })))],
-    },
-    row(half(text('buttonText', 'Link-Text')), half(urlField('buttonLink', 'Link'))),
-    bild('foto', 'Großes Gruppenfoto', {
-      admin: { description: 'Optional. Breites Querformat (21:9). Ohne Foto erscheint ein Platzhalter.' },
-    }),
-  ],
-}
-
-export const LbInfo: Block = {
-  slug: 'lbInfo',
-  interfaceName: 'LbInfoBlock',
-  labels: { singular: 'Infos zum Zeltlager (Kacheln)', plural: 'Infos zum Zeltlager (Kacheln)' },
-  fields: [
-    anker('lager'),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Das Wichtigste.' }),
-    text('untertitel', 'Grauer Nachsatz', {
-      defaultValue: 'Auf einen Blick.',
-      admin: { description: 'Die Kacheln kommen aus „Zeltlager-Infos → Kacheln „Auf einen Blick““.' },
-    }),
-    {
-      name: 'reiter',
-      label: 'Themen',
-      type: 'array',
-      minRows: 0,
-      maxRows: 5,
-      admin: {
-        description: `Ein Thema mit Preisen als Stichpunkten („Erstes Kind: 130 €“) wird ein eigener Abschnitt „Teilnehmerbeitrag“ mit großen Preisen und der Kontoverbindung. Andere Themen erscheinen als Kacheln unter „Auf einen Blick“. ${markHint}`,
-        components: { RowLabel: rowLabel(['name', 'kurzinfo'], 'Thema') },
-      },
-      fields: [
+    liste(
+      'eintraege',
+      'Eckdaten',
+      ['bezeichnung', 'wert'],
+      [
         row(
-          { ...text('name', 'Überschrift (z. B. „Teilnehmerbeitrag.“)', { required: true }), admin: { width: '40%' } } as Field,
-          { ...text('kurzinfo', 'Grauer Nachsatz', { admin: { width: '35%' } }) } as Field,
-          { ...iconField(), admin: { width: '25%', hidden: true } } as Field,
-        ),
-        text('sticker', 'Kleines Etikett (wird nicht angezeigt)', { admin: { hidden: true } }),
-        textarea('text', 'Text', {
-          required: true,
-          admin: { description: 'Beim Teilnehmerbeitrag: die Zeile unter den Preisen. **Inklusive** wird so hervorgehoben.' },
-        }),
-        {
-          name: 'punkte',
-          label: 'Stichpunkte',
-          type: 'array',
-          labels: { singular: 'Stichpunkt', plural: 'Stichpunkte' },
-          admin: { components: { RowLabel: rowLabel(['text'], 'Stichpunkt') } },
-          fields: [text('text', 'Stichpunkt', { required: true })],
-        },
-        {
-          name: 'kontoAnzeigen',
-          label: 'Kontoverbindung anzeigen (aus den Zeltlager-Infos)',
-          type: 'checkbox',
-        },
-        {
-          name: 'zusatz',
-          label: 'Zusätzliche Kachel neben der Kontoverbindung',
-          type: 'group',
-          admin: { description: 'Optional, z. B. „Finanzielle Hilfe – Geld soll kein Grund sein.“' },
-          fields: [
-            row(
-              { ...text('label', 'Kleine Zeile', { admin: { width: '30%' } }) } as Field,
-              { ...text('titel', 'Überschrift', { admin: { width: '70%' } }) } as Field,
-            ),
-            textarea('text', 'Text'),
-          ],
-        },
-        {
-          name: 'button',
-          label: 'Button',
-          type: 'radio',
-          defaultValue: 'keiner',
-          options: [
-            { label: 'Kein Button', value: 'keiner' },
-            { label: 'Zur Anmeldung (Link aus den Zeltlager-Infos)', value: 'anmeldung' },
-            { label: 'Eigener Link', value: 'link' },
-          ],
-        },
-        row(
-          half(text('buttonText', 'Button-Text', { admin: { condition: (_, s) => s?.button && s.button !== 'keiner' } })),
-          half(urlField('buttonLink', 'Button-Link', { admin: { condition: (_, s) => s?.button === 'link' } })),
+          breit('30%', text('bezeichnung', 'Bezeichnung', { required: true })),
+          breit('35%', text('wert', 'Angabe', { required: true })),
+          breit('35%', text('zusatz', 'Zusatz')),
         ),
       ],
-    },
-    row(
-      half(text('blickButtonText', 'Link unter „Auf einen Blick“ (leer = keiner)')),
-      half(urlField('blickButtonLink', 'Ziel', { defaultValue: '#fragen' })),
+      { maxRows: 4 },
     ),
   ],
 }
 
-export const LbTeam: Block = {
-  slug: 'lbTeam',
-  interfaceName: 'LbTeamBlock',
-  labels: { singular: 'Team', plural: 'Team' },
+export const LbSchnellwahl: Block = {
+  slug: 'lbSchnellwahl',
+  interfaceName: 'LbSchnellwahlBlock',
+  labels: { singular: 'Schnellwahl (Kacheln mit Fragen)', plural: 'Schnellwahl' },
   fields: [
-    anker('team'),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Unsere tollen Teamer:innen' }),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    textarea('text', 'Einleitung'),
-    bild('gruppenfoto', 'Gruppenfoto', { admin: { description: 'Optional: ein Foto vom ganzen Team über den Karten.' } }),
+    titel(),
+    liste('kacheln', 'Kacheln', ['text', 'link'], [
+      row(
+        breit('25%', symbolField()),
+        breit('40%', text('text', 'Text', { required: true })),
+        breit('35%', urlField('link', 'Ziel', { required: true })),
+      ),
+    ]),
+  ],
+}
+
+export const LbRundbilder: Block = {
+  slug: 'lbRundbilder',
+  interfaceName: 'LbRundbilderBlock',
+  labels: { singular: 'Text mit runden Bildern', plural: 'Texte mit runden Bildern' },
+  fields: [titel(), absatz(), bild('bilder', 'Bilder (höchstens fünf)', { hasMany: true, maxRows: 5 } as Partial<Field>), knopf()],
+}
+
+export const LbProgramm: Block = {
+  slug: 'lbProgramm',
+  interfaceName: 'LbProgrammBlock',
+  labels: { singular: 'Programm zum Wischen', plural: 'Programme zum Wischen' },
+  fields: [
+    schild(),
+    titel(),
+    liste('karten', 'Karten', ['titel'], [row(half(titel()), half(bild())), text('text', 'Text')]),
+  ],
+}
+
+export const LbVertrauen: Block = {
+  slug: 'lbVertrauen',
+  interfaceName: 'LbVertrauenBlock',
+  labels: { singular: 'Bild mit Schildern und Punkten', plural: 'Bilder mit Schildern und Punkten' },
+  fields: [
+    titel(),
+    bild(),
+    liste('schilder', 'Schilder am Bild', ['text'], [text('text', 'Text', { required: true })], { maxRows: 3 }),
+    liste('punkte', 'Punkte', ['titel'], [titel(), absatz()]),
+    knopf(),
+  ],
+}
+
+export const LbZitat: Block = {
+  slug: 'lbZitat',
+  interfaceName: 'LbZitatBlock',
+  labels: { singular: 'Grüner Kasten, auf Wunsch mit Fotos', plural: 'Grüne Kästen' },
+  fields: [
+    schild(),
+    text('titel', 'Überschrift', { admin: { description: 'Ohne Überschrift erscheint nur der grüne Kasten.' } }),
+    bild('bilder', 'Drei Fotos nebeneinander', { hasMany: true, maxRows: 3 } as Partial<Field>),
+    textarea('text', 'Text im Kasten', { required: true }),
+    textarea('zusatz', 'Kleinerer Text darunter'),
+    knopf(),
+  ],
+}
+
+export const LbPlan: Block = {
+  slug: 'lbPlan',
+  interfaceName: 'LbPlanBlock',
+  labels: { singular: 'Lagerplan', plural: 'Lagerpläne' },
+  fields: [
+    anker(),
+    schild(),
+    titel(),
+    absatz(),
+    bild('bild', 'Plan von oben'),
+    liste('orte', 'Orte auf dem Plan', ['name'], [
+      row(
+        breit('50%', text('name', 'Name', { required: true })),
+        breit('25%', { name: 'x', label: 'Von links (%)', type: 'number', min: 0, max: 100, required: true }),
+        breit('25%', { name: 'y', label: 'Von oben (%)', type: 'number', min: 0, max: 100, required: true }),
+      ),
+      row(half(text('text', 'Beschreibung')), half(bild())),
+    ]),
+  ],
+}
+
+export const LbTermine: Block = {
+  slug: 'lbTermine',
+  interfaceName: 'LbTermineBlock',
+  labels: { singular: 'Termine', plural: 'Termine' },
+  fields: [
+    anker(),
+    schild(),
+    titel(),
+    absatz(),
     {
-      name: 'karten',
-      label: 'Karten',
-      type: 'array',
-      maxRows: 6,
-      admin: { components: { RowLabel: rowLabel(['titel'], 'Karte') } },
-      fields: [
-        row({ ...iconField({ defaultValue: 'kid' }), admin: { width: '30%' } } as Field, {
-          ...text('titel', 'Titel', { required: true }),
-          admin: { width: '70%' },
-        } as Field),
-        textarea('text', 'Text', { required: true }),
-        text('handschrift', 'Kurze Überschrift (groß)', { admin: { description: 'z. B. „Alle mit Juleica.“' } }),
+      name: 'darstellung',
+      label: 'Darstellung',
+      type: 'select',
+      defaultValue: 'liste',
+      options: [
+        { label: 'Liste von oben nach unten', value: 'liste' },
+        { label: 'Kurze Übersicht mit Countdown', value: 'uebersicht' },
       ],
     },
+    liste(
+      'termine',
+      'Termine',
+      ['titel', 'ohneDatum'],
+      [
+        row(
+          breit('50%', {
+            name: 'datum',
+            label: 'Datum',
+            type: 'date',
+            admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' }, description: 'Leer lassen, wenn noch offen.' },
+          }),
+          breit('50%', text('ohneDatum', 'Text statt Datum', { admin: { description: 'z. B. „Folgt“ oder „6. und 15. August“' } })),
+        ),
+        row(half(titel()), half(text('text', 'Zusatz'))),
+        { name: 'hervorheben', label: 'Weiß hinterlegen', type: 'checkbox' },
+      ],
+      { admin: { description: `In zeitlicher Reihenfolge. ${markHint}` } },
+    ),
+    { name: 'anmeldeKnopf', label: 'Anmelde-Button zeigen', type: 'checkbox', defaultValue: true },
+    knopf(),
+  ],
+}
+
+export const LbEinladungen: Block = {
+  slug: 'lbEinladungen',
+  interfaceName: 'LbEinladungenBlock',
+  labels: { singular: 'Zwei Kästen mit Bild und Button', plural: 'Kästen mit Bild und Button' },
+  fields: [liste('karten', 'Kästen', ['titel'], [row(half(titel()), half(bild())), text('text', 'Text'), knopf()], { maxRows: 2 })],
+}
+
+export const LbNeuigkeiten: Block = {
+  slug: 'lbNeuigkeiten',
+  interfaceName: 'LbNeuigkeitenBlock',
+  labels: { singular: 'Neuigkeiten', plural: 'Neuigkeiten' },
+  fields: [
+    anker(),
+    titel(),
+    {
+      name: 'anzahl',
+      label: 'Wie viele Beiträge?',
+      type: 'number',
+      defaultValue: 3,
+      min: 1,
+      max: 6,
+      admin: { description: 'Zeigt die neuesten Beiträge aus „Neuigkeiten“. Ohne Beiträge bleibt der Abschnitt unsichtbar.' },
+    },
+  ],
+}
+
+// ---------- Unterseiten ----------
+
+export const LbSeitenkopf: Block = {
+  slug: 'lbSeitenkopf',
+  interfaceName: 'LbSeitenkopfBlock',
+  labels: { singular: 'Seitenkopf', plural: 'Seitenköpfe' },
+  fields: [
+    schild(),
+    titel(),
+    textarea('text', 'Text'),
+    {
+      name: 'notruf',
+      label: 'Orange mit großer Notfallnummer (aus den Zeltlager-Infos)',
+      type: 'checkbox',
+    },
+    bild('bild', 'Bild', { admin: { condition: (_, s) => !s?.notruf } }),
   ],
 }
 
 export const LbTagesablauf: Block = {
   slug: 'lbTagesablauf',
   interfaceName: 'LbTagesablaufBlock',
-  labels: { singular: 'Tagesablauf', plural: 'Tagesabläufe' },
+  labels: { singular: 'Tagesablauf mit Bildern', plural: 'Tagesabläufe' },
   fields: [
-    anker('tag'),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Ein Tag im Lager' }),
-    text('text', 'Einleitung'),
-    {
-      name: 'eintraege',
-      label: 'Zeitstrahl',
-      type: 'array',
-      labels: { singular: 'Programmpunkt', plural: 'Programmpunkte' },
-      admin: { components: { RowLabel: rowLabel(['zeit', 'titel'], 'Programmpunkt') } },
-      fields: [
+    liste(
+      'eintraege',
+      'Stationen',
+      ['zeit', 'titel'],
+      [
         row(
-          { ...text('zeit', 'Uhrzeit', { required: true, admin: { description: 'z. B. „7:45“ oder „Abends“' } }), admin: { width: '25%' } } as Field,
-          { ...text('titel', 'Titel', { required: true }), admin: { width: '45%' } } as Field,
-          { ...iconField({ defaultValue: 'sun' }), admin: { width: '30%' } } as Field,
+          breit('25%', text('zeit', 'Uhrzeit', { required: true, admin: { description: 'z. B. „7:45“ oder „Abends“' } })),
+          breit('35%', text('kurz', 'Kurz (neben der Sonne)')),
+          breit('40%', titel()),
         ),
-        text('text', 'Beschreibung'),
+        absatz(),
+        bild(),
+        row(half(text('merkTitel', 'Merkzettel: Titel')), half(text('merkText', 'Merkzettel: Text'))),
       ],
-    },
-    {
-      name: 'notizen',
-      label: 'Notizzettel daneben',
-      type: 'array',
-      maxRows: 3,
-      admin: { components: { RowLabel: rowLabel(['titel'], 'Notiz') } },
-      fields: [
-        row(
-          half(text('titel', 'Titel', { required: true })),
-          {
-            name: 'stil',
-            label: 'Aussehen',
-            type: 'select',
-            defaultValue: 'gruen',
-            options: [
-              { label: 'Grüner Zettel mit Fahne', value: 'gruen' },
-              { label: 'Weißer Zettel mit Telefon', value: 'weiss' },
-            ],
-            admin: { width: '50%' },
-          },
-        ),
-        textarea('text', 'Text', { required: true }),
-      ],
-    },
+      { admin: { description: 'Der Hintergrund wandert von selbst vom Morgen in die Nacht.' } },
+    ),
+  ],
+}
+
+export const LbKarten: Block = {
+  slug: 'lbKarten',
+  interfaceName: 'LbKartenBlock',
+  labels: { singular: 'Karten mit Symbol', plural: 'Karten mit Symbol' },
+  fields: [
+    anker(),
+    text('titel', 'Überschrift'),
+    row(
+      half(farbe('blatt')),
+      half({
+        name: 'spalten',
+        label: 'Karten nebeneinander (am Computer)',
+        type: 'select',
+        defaultValue: 'drei',
+        options: [
+          { label: 'Drei', value: 'drei' },
+          { label: 'Zwei', value: 'zwei' },
+        ],
+      }),
+    ),
+    liste('karten', 'Karten', ['titel'], [
+      row(
+        breit('30%', symbolField()),
+        breit('45%', titel()),
+        breit('25%', {
+          name: 'ton',
+          label: 'Farbe',
+          type: 'select',
+          defaultValue: 'weiss',
+          options: [
+            { label: 'Weiß', value: 'weiss' },
+            { label: 'Gelb', value: 'gelb' },
+            { label: 'Grün', value: 'gruen' },
+          ],
+        }),
+      ),
+      absatz(),
+    ]),
+    absatz('fussnote', 'Kleiner Text darunter'),
+  ],
+}
+
+export const LbLeute: Block = {
+  slug: 'lbLeute',
+  interfaceName: 'LbLeuteBlock',
+  labels: { singular: 'Ansprechpartner', plural: 'Ansprechpartner' },
+  fields: [
+    schild(),
+    titel(),
+    liste('leute', 'Personen', ['name'], [
+      row(
+        half(text('name', 'Name', { required: true })),
+        half(bild('foto', 'Foto', { admin: { description: 'Ohne Foto erscheinen die Initialen.' } })),
+      ),
+    ]),
+    textarea('text', 'Text über der E-Mail-Adresse'),
+  ],
+}
+
+export const LbZweispaltig: Block = {
+  slug: 'lbZweispaltig',
+  interfaceName: 'LbZweispaltigBlock',
+  labels: { singular: 'Text in zwei Spalten', plural: 'Texte in zwei Spalten' },
+  fields: [
+    anker(),
+    schild(),
+    titel(),
+    absatz('text', 'Text links'),
+    farbe(),
+    absatz('textRechts', 'Text rechts'),
+    liste('fragen', 'Liste mit Fragezeichen rechts', ['text'], [text('text', 'Frage', { required: true, admin: { description: markHint } })]),
+    bild('bild', 'Bild rechts'),
+    { name: 'kontakt', label: 'E-Mail-Adresse mit Buttons rechts zeigen', type: 'checkbox' },
+  ],
+}
+
+export const LbAufklappen: Block = {
+  slug: 'lbAufklappen',
+  interfaceName: 'LbAufklappenBlock',
+  labels: { singular: 'Fragen zum Aufklappen', plural: 'Fragen zum Aufklappen' },
+  fields: [
+    schild(),
+    titel(),
+    absatz(),
+    liste('fragen', 'Fragen', ['frage'], [
+      text('frage', 'Frage', { required: true }),
+      textarea('antwort', 'Antwort', { required: true, admin: { description: markHint } }),
+    ]),
+  ],
+}
+
+export const LbPostkarte: Block = {
+  slug: 'lbPostkarte',
+  interfaceName: 'LbPostkarteBlock',
+  labels: { singular: 'Postkarten-Helfer', plural: 'Postkarten-Helfer' },
+  fields: [
+    anker(),
+    schild(),
+    titel(),
+    absatz(),
+    liste('saetze', 'Vorgeschlagene Sätze', ['text'], [text('text', 'Satz', { required: true })], {
+      admin: { description: 'Der erste Satz steht schon auf der Karte.' },
+    }),
+    absatz('hinweis', 'Hinweis darunter'),
   ],
 }
 
@@ -238,147 +386,115 @@ export const LbPackliste: Block = {
   interfaceName: 'LbPacklisteBlock',
   labels: { singular: 'Packliste', plural: 'Packlisten' },
   fields: [
-    anker('packliste'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Deine Packliste' }),
-    textarea('text', 'Einleitung'),
-    text('tipp', 'Tipp am Rand', { defaultValue: 'Tipp: Gepäck mit Namen beschriften!' }),
-    {
-      name: 'kategorien',
-      label: 'Kategorien',
-      type: 'array',
-      admin: {
-        description: 'Die Kinder können die Gegenstände abhaken. Der Fortschritt wird nur im eigenen Browser gespeichert.',
-        components: { RowLabel: rowLabel(['name'], 'Kategorie') },
-      },
-      fields: [
+    liste(
+      'kategorien',
+      'Kategorien',
+      ['name'],
+      [
         text('name', 'Name der Kategorie', { required: true }),
-        {
-          name: 'gegenstaende',
-          label: 'Gegenstände',
-          type: 'array',
-          labels: { singular: 'Gegenstand', plural: 'Gegenstände' },
-          admin: { components: { RowLabel: rowLabel(['name'], 'Gegenstand') } },
-          fields: [text('name', 'Gegenstand', { required: true })],
-        },
+        liste('gegenstaende', 'Gegenstände', ['name', 'hinweis'], [
+          row(half(text('name', 'Gegenstand', { required: true })), half(text('hinweis', 'Hinweis'))),
+        ]),
       ],
-    },
-    {
-      name: 'dokumente',
-      label: 'Dokumente zum Herunterladen',
-      type: 'array',
-      admin: {
-        description: 'z. B. vollständige Packliste oder Gesundheitserklärung als PDF.',
-        components: { RowLabel: rowLabel(['titel'], 'Dokument') },
-      },
-      fields: [
-        row(half(text('titel', 'Titel', { required: true })), half(bild('datei', 'Datei (PDF)', { required: true }))),
-      ],
-    },
+      { admin: { description: `Zum Abhaken. Die Haken bleiben nur auf dem Gerät der Familie gespeichert. ${markHint}` } },
+    ),
+  ],
+}
+
+export const LbDownloads: Block = {
+  slug: 'lbDownloads',
+  interfaceName: 'LbDownloadsBlock',
+  labels: { singular: 'Dokumente', plural: 'Dokumente' },
+  fields: [
+    anker(),
+    titel(),
+    absatz(),
+    farbe(),
+    liste('dokumente', 'Dokumente', ['titel'], [
+      row(half(titel()), half(bild('datei', 'Datei (PDF)', { admin: { description: 'Ohne Datei steht dort „Folgt“.' } }))),
+      text('text', 'Kurze Beschreibung'),
+    ]),
+  ],
+}
+
+export const LbBeitrag: Block = {
+  slug: 'lbBeitrag',
+  interfaceName: 'LbBeitragBlock',
+  labels: { singular: 'Beitragsrechner', plural: 'Beitragsrechner' },
+  fields: [anker(), schild(), titel(), { ...absatz(), admin: { description: `Die Preise stehen in den Zeltlager-Infos. ${markHint}` } } as Field],
+}
+
+export const LbKonto: Block = {
+  slug: 'lbKonto',
+  interfaceName: 'LbKontoBlock',
+  labels: { singular: 'Kontoverbindung', plural: 'Kontoverbindungen' },
+  fields: [titel(), { ...absatz(), admin: { description: `Die IBAN steht in den Zeltlager-Infos. ${markHint}` } } as Field],
+}
+
+export const LbLive: Block = {
+  slug: 'lbLive',
+  interfaceName: 'LbLiveBlock',
+  labels: { singular: 'Was gerade dran ist', plural: 'Was gerade dran ist' },
+  fields: [
+    absatz('hinweis', 'Kleiner Text'),
+    liste('eintraege', 'Tagesablauf', ['zeit', 'text'], [
+      row(
+        breit(
+          '20%',
+          text('ab', 'Beginnt um', {
+            required: true,
+            admin: { description: 'z. B. 08:15' },
+            validate: (v: unknown) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(v ?? '')) || 'Bitte als Uhrzeit eingeben, z. B. 08:15',
+          } as never),
+        ),
+        breit('30%', text('zeit', 'Anzeige', { required: true, admin: { description: 'z. B. „8:15“ oder „Abends“' } })),
+        breit('50%', text('text', 'Was passiert', { required: true })),
+      ),
+    ]),
   ],
 }
 
 export const LbFaq: Block = {
   slug: 'lbFaq',
   interfaceName: 'LbFaqBlock',
-  labels: { singular: 'Häufige Fragen', plural: 'Häufige Fragen' },
+  labels: { singular: 'Alle Fragen mit Suche', plural: 'Alle Fragen mit Suche' },
   fields: [
-    anker('fragen'),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Fragen, die Eltern oft stellen' }),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    {
-      name: 'fragen',
-      label: 'Fragen und Antworten',
-      type: 'array',
-      labels: { singular: 'Frage', plural: 'Fragen' },
-      admin: { components: { RowLabel: rowLabel(['frage'], 'Frage') } },
-      fields: [
-        row(
-          { ...text('frage', 'Frage', { required: true }), admin: { width: '70%' } } as Field,
-          {
-            ...text('thema', 'Thema', {
-              admin: {
-                width: '30%',
-                description: 'z. B. „Anmeldung“ oder „Im Lager“. Daraus werden Filter-Knöpfe über den Fragen.',
-              },
-            }),
-          } as Field,
-        ),
+    liste(
+      'fragen',
+      'Fragen und Antworten',
+      ['frage'],
+      [
+        row(breit('65%', text('frage', 'Frage', { required: true })), breit('35%', text('thema', 'Thema (Zwischenüberschrift)'))),
         { name: 'antwort', label: 'Antwort', type: 'richText', required: true },
+        text('suchworte', 'Weitere Suchwörter', { admin: { description: 'Wörter, nach denen Eltern suchen, die aber nicht im Text stehen.' } }),
       ],
-    },
+    ),
   ],
 }
 
-export const LbKontakt: Block = {
-  slug: 'lbKontakt',
-  interfaceName: 'LbKontaktBlock',
-  labels: { singular: 'Kontakt', plural: 'Kontakt' },
+export const LbWeiter: Block = {
+  slug: 'lbWeiter',
+  interfaceName: 'LbWeiterBlock',
+  labels: { singular: 'Weiterlesen (andere Seiten)', plural: 'Weiterlesen' },
   fields: [
-    anker('kontakt'),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Kontakt.' }),
-    textarea('text', 'Grauer Nachsatz'),
+    titel(),
     {
-      name: 'karten',
-      label: 'Kontakt-Karten',
-      type: 'array',
-      maxRows: 3,
-      admin: { components: { RowLabel: rowLabel(['rolle', 'name'], 'Kontakt') } },
-      fields: [
-        row(half(text('rolle', 'Rolle', { admin: { description: 'z. B. „Lagerleitung“' } })), half(text('name', 'Namen', { admin: { description: 'Erscheint klein unter der E-Mail-Adresse bzw. Telefonnummer.' } }))),
-        textarea('details', 'Details', {
-          admin: {
-            description:
-              'Die erste E-Mail-Adresse oder Telefonnummer erscheint groß. Alle anderen Zeilen stehen klein unten in der Karte.',
-          },
-        }),
-        bild('foto', 'Foto (wird nicht angezeigt)', { admin: { hidden: true } }),
-      ],
-    },
-    {
-      name: 'kalender',
-      label: 'Kalenderblatt',
-      type: 'group',
-      admin: { description: 'Das Datum kommt automatisch aus den Zeltlager-Infos (erster Lagertag).' },
-      fields: [
-        { name: 'anzeigen', label: 'Kalenderblatt anzeigen', type: 'checkbox', defaultValue: false },
-        text('titel', 'Überschrift', { defaultValue: 'Abfahrt ins Lager' }),
-        textarea('text', 'Text'),
-      ],
+      name: 'seiten',
+      label: 'Seiten',
+      type: 'relationship',
+      relationTo: 'pages',
+      hasMany: true,
+      admin: { description: 'Bild und Kurztext stehen bei der jeweiligen Seite unter „Vorschau“.' },
     },
   ],
 }
-
-export const LbFotos: Block = {
-  slug: 'lbFotos',
-  interfaceName: 'LbFotosBlock',
-  labels: { singular: 'Fotos', plural: 'Fotos' },
-  fields: [
-    anker('fotos'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Eindrücke aus dem Lager' }),
-    textarea('text', 'Text'),
-    {
-      name: 'fotos',
-      label: 'Fotos',
-      type: 'array',
-      admin: {
-        description: 'Bitte nur Fotos verwenden, für die eine Einverständniserklärung der Eltern vorliegt.',
-        components: { RowLabel: rowLabel(['unterschrift'], 'Foto') },
-      },
-      fields: [row(half(bild('bild', 'Foto', { required: true })), half(text('unterschrift', 'Bildunterschrift')))],
-    },
-  ],
-}
-
 
 export const LbText: Block = {
   slug: 'lbText',
   interfaceName: 'LbTextBlock',
   labels: { singular: 'Textabschnitt', plural: 'Textabschnitte' },
   fields: [
-    anker('text'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
+    anker(),
     text('titel', 'Überschrift'),
     {
       name: 'inhalt',
@@ -392,246 +508,34 @@ export const LbText: Block = {
         ],
       }),
     },
-    {
-      name: 'hintergrund',
-      label: 'Hintergrund',
-      type: 'select',
-      admin: { hidden: true },
-      defaultValue: 'weiss',
-      options: [
-        { label: 'Weiß', value: 'weiss' },
-        { label: 'Hellgrau-grün', value: 'mist' },
-      ],
-    },
-  ],
-}
-
-export const LbCountdown: Block = {
-  slug: 'lbCountdown',
-  interfaceName: 'LbCountdownBlock',
-  labels: { singular: 'Countdown', plural: 'Countdowns' },
-  fields: [
-    text('vorher', 'Text davor', { defaultValue: 'Noch' }),
-    text('nachher', 'Text danach', { defaultValue: 'bis zur Abfahrt ins Zeltlager!' }),
-    text('waehrend', 'Text während des Lagers', { defaultValue: 'Das Zeltlager läuft gerade! Viele Grüße vom Zeltplatz.' }),
-    text('danach', 'Text nach dem Lager', {
-      defaultValue: 'Das war ein toller Sommer! Der nächste Termin folgt bald.',
-      admin: { description: 'Das Datum kommt aus den Zeltlager-Infos (erster und letzter Lagertag).' },
-    }),
-  ],
-}
-
-export const LbTermine: Block = {
-  slug: 'lbTermine',
-  interfaceName: 'LbTermineBlock',
-  labels: { singular: 'Wichtige Termine', plural: 'Wichtige Termine' },
-  fields: [
-    anker('termine'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Wichtige Termine' }),
-    textarea('text', 'Einleitung'),
-    {
-      name: 'termine',
-      label: 'Termine',
-      type: 'array',
-      labels: { singular: 'Termin', plural: 'Termine' },
-      admin: {
-        description: `Termine in zeitlicher Reihenfolge. Vergangene Termine werden automatisch abgeschwächt. ${markHint}`,
-        components: { RowLabel: rowLabel(['titel'], 'Termin') },
-      },
-      fields: [
-        row(
-          {
-            name: 'datum',
-            label: 'Datum',
-            type: 'date',
-            admin: {
-              width: '34%',
-              date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
-              description: 'Leer lassen, wenn noch offen.',
-            },
-          },
-          { ...text('uhrzeit', 'Uhrzeit / Zusatz'), admin: { width: '33%', description: 'z. B. „9 Uhr am Pfarrheim“' } } as Field,
-          { ...text('ohneDatum', 'Text statt Datum'), admin: { width: '33%', description: 'z. B. „folgt“ (nur ohne Datum)' } } as Field,
-        ),
-        text('titel', 'Titel', { required: true }),
-        textarea('text', 'Beschreibung', { admin: { rows: 2 } }),
-      ],
-    },
-  ],
-}
-
-export const LbKarten: Block = {
-  slug: 'lbKarten',
-  interfaceName: 'LbKartenBlock',
-  labels: { singular: 'Kärtchen / Aufkleber', plural: 'Kärtchen / Aufkleber' },
-  fields: [
-    anker('infos'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    text('titel', 'Überschrift', { required: true }),
-    textarea('text', 'Einleitung'),
-    {
-      name: 'darstellung',
-      label: 'Darstellung',
-      type: 'select',
-      defaultValue: 'karten',
-      options: [
-        { label: 'Kärtchen mit Symbol und Text', value: 'karten' },
-        { label: 'Bunte Aufkleber (nur Titel, kurz)', value: 'aufkleber' },
-        { label: 'Notizbuch-Seite mit Tipps', value: 'tipps' },
-      ],
-    },
-    {
-      name: 'hintergrund',
-      label: 'Hintergrund',
-      type: 'select',
-      admin: { hidden: true },
-      defaultValue: 'weiss',
-      options: [
-        { label: 'Weiß', value: 'weiss' },
-        { label: 'Hellgrau-grün', value: 'mist' },
-      ],
-    },
-    {
-      name: 'karten',
-      label: 'Einträge',
-      type: 'array',
-      labels: { singular: 'Eintrag', plural: 'Einträge' },
-      admin: { description: markHint, components: { RowLabel: rowLabel(['titel'], 'Eintrag') } },
-      fields: [
-        row({ ...iconField({ defaultValue: 'compass' }), admin: { width: '30%' } } as Field, {
-          ...text('titel', 'Titel', { required: true }),
-          admin: { width: '70%' },
-        } as Field),
-        textarea('text', 'Text', { admin: { condition: (data, s, { blockData }) => blockData?.darstellung !== 'aufkleber' } }),
-      ],
-    },
-    row(half(text('buttonText', 'Button-Text')), half(urlField('buttonLink', 'Button-Link'))),
-  ],
-}
-
-export const LbDownloads: Block = {
-  slug: 'lbDownloads',
-  interfaceName: 'LbDownloadsBlock',
-  labels: { singular: 'Dokumente', plural: 'Dokumente' },
-  fields: [
-    anker('dokumente'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Dokumente zum Herunterladen' }),
-    textarea('text', 'Einleitung'),
-    {
-      name: 'dokumente',
-      label: 'Dokumente',
-      type: 'array',
-      labels: { singular: 'Dokument', plural: 'Dokumente' },
-      admin: { components: { RowLabel: rowLabel(['titel'], 'Dokument') } },
-      fields: [
-        row(half(text('titel', 'Titel', { required: true })), half(bild('datei', 'Datei (PDF)', { admin: { description: 'Ohne Datei steht dort „folgt in Kürze“.' } }))),
-        text('text', 'Kurze Beschreibung'),
-      ],
-    },
-  ],
-}
-
-export const LbAufruf: Block = {
-  slug: 'lbAufruf',
-  interfaceName: 'LbAufrufBlock',
-  labels: { singular: 'Aufruf zur Anmeldung', plural: 'Aufrufe' },
-  fields: [
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Bist du diesen Sommer dabei?' }),
-    textarea('text', 'Text', { admin: { description: markHint } }),
-    row(
-      half(text('buttonText', 'Button-Text', { defaultValue: 'Kind anmelden' })),
-      half(text('zweiterText', 'Zweiter Button: Text', { defaultValue: 'Fragen? Schreib uns' })),
-    ),
-    urlField('zweiterLink', 'Zweiter Button: Ziel', { defaultValue: '#kontakt' }),
-    {
-      name: 'hinweisOhneLink',
-      label: 'Text am Button, solange kein Anmelde-Link hinterlegt ist',
-      type: 'text',
-      defaultValue: 'Anmeldung öffnet bald',
-    },
-  ],
-}
-
-export const LbNeuigkeiten: Block = {
-  slug: 'lbNeuigkeiten',
-  interfaceName: 'LbNeuigkeitenBlock',
-  labels: { singular: 'Neuigkeiten', plural: 'Neuigkeiten' },
-  fields: [
-    anker('neuigkeiten'),
-    text('handschrift', 'Kleine Zeile über der Überschrift (wird nicht angezeigt)', { admin: { hidden: true } }),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Neuigkeiten aus dem Lager' }),
-    {
-      name: 'anzahl',
-      label: 'Wie viele Beiträge?',
-      type: 'number',
-      defaultValue: 3,
-      min: 1,
-      max: 6,
-      admin: { description: 'Zeigt die neuesten Beiträge aus „Neuigkeiten“. Ohne Beiträge bleibt der Abschnitt unsichtbar.' },
-    },
-  ],
-}
-
-export const LbFotoband: Block = {
-  slug: 'lbFotoband',
-  interfaceName: 'LbFotobandBlock',
-  labels: { singular: 'Großes Foto mit Text', plural: 'Große Fotos mit Text' },
-  fields: [
-    anker('foto'),
-    text('titel', 'Überschrift', { required: true }),
-    textarea('text', 'Grauer Nachsatz'),
-    bild('bild', 'Foto', { admin: { description: 'Querformat, mind. 2000 px breit. Ohne Foto erscheint eine dunkle Fläche mit Hinweis.' } }),
-    text('platzhalter', 'Hinweis, solange kein Foto da ist', { defaultValue: 'Platzhalter für ein großes Foto' }),
-  ],
-}
-
-export const LbSteckbrief: Block = {
-  slug: 'lbSteckbrief',
-  interfaceName: 'LbSteckbriefBlock',
-  labels: { singular: 'Steckbrief (Fakten in Zeilen)', plural: 'Steckbriefe' },
-  fields: [
-    anker('steckbrief'),
-    text('titel', 'Überschrift', { required: true, defaultValue: 'Steckbrief.' }),
-    text('text', 'Grauer Nachsatz', { defaultValue: 'Das Zeltlager Syke in zehn Zeilen.' }),
-    {
-      name: 'zeilen',
-      label: 'Zeilen',
-      type: 'array',
-      labels: { singular: 'Zeile', plural: 'Zeilen' },
-      admin: {
-        description: `Kurze, sachliche Fakten. Suchmaschinen und KI-Assistenten lesen diese Zeilen besonders gern. ${markHint}`,
-        components: { RowLabel: rowLabel(['frage', 'antwort'], 'Zeile') },
-      },
-      fields: [
-        row(
-          { ...text('frage', 'Stichwort (z. B. „Wann“)', { required: true }), admin: { width: '30%' } } as Field,
-          { ...textarea('antwort', 'Angabe', { required: true, admin: { rows: 2 } }), admin: { width: '70%', rows: 2 } } as Field,
-        ),
-      ],
-    },
   ],
 }
 
 export const lagerbuchBlocks: Block[] = [
-  LbHero,
-  LbCountdown,
-  LbIntro,
-  LbInfo,
-  LbTermine,
+  LbSeitenkopf,
   LbKarten,
-  LbTeam,
-  LbTagesablauf,
-  LbPackliste,
-  LbFotos,
-  LbFotoband,
-  LbSteckbrief,
-  LbNeuigkeiten,
-  LbFaq,
-  LbAufruf,
-  LbDownloads,
-  LbKontakt,
+  LbZweispaltig,
   LbText,
+  LbZitat,
+  LbAufklappen,
+  LbWeiter,
+  LbTermine,
+  LbBeitrag,
+  LbKonto,
+  LbTagesablauf,
+  LbLive,
+  LbPackliste,
+  LbPostkarte,
+  LbLeute,
+  LbFaq,
+  LbDownloads,
+  LbHero,
+  LbEckdaten,
+  LbSchnellwahl,
+  LbRundbilder,
+  LbProgramm,
+  LbVertrauen,
+  LbPlan,
+  LbEinladungen,
+  LbNeuigkeiten,
 ]

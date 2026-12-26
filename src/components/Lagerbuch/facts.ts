@@ -1,14 +1,10 @@
-import type { Lager, Page } from '@/payload-types'
+import type { Lager, LbFaqBlock } from '@/payload-types'
 import { plain } from './Marked'
 
 /**
  * Fakten für Suchmaschinen und KI-Assistenten (JSON-LD und /llms.txt).
- * Alles wird aus den Inhalten im Admin gelesen: Zeltlager-Infos, Steckbrief,
- * Teilnehmerbeitrag, Fragen und Kontakt auf der Startseite.
+ * Alles wird aus den Inhalten im Admin gelesen: Zeltlager-Infos, Seiten und Fragen.
  */
-
-type Block = NonNullable<Page['layout']>[number]
-type Of<T extends Block['blockType']> = Extract<Block, { blockType: T }>
 
 /** Text aus einem Richtext-Feld (Lexical), ohne Formatierung. */
 export const lexicalText = (node: unknown): string => {
@@ -35,58 +31,30 @@ export const ORG = {
   sponsor: 'Bonifatiuswerk',
 }
 
-export type HomeFacts = {
-  email: string | null
-  phone: string | null
-  prices: { label: string; wert: string }[]
-  priceNote: string
-  faq: { q: string; a: string }[]
-  spec: { k: string; v: string }[]
-  description: string
-}
+export type Faq = { q: string; a: string }
 
-const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/
-const PHONE = /(?:\+49|0)[\d\s/-]{6,}\d/
+export const faqListe = (fragen: LbFaqBlock['fragen']): Faq[] =>
+  (fragen || []).map((f) => ({ q: clean(f.frage), a: clean(lexicalText(f.antwort)) })).filter((f) => f.q && f.a)
 
-export const homeFacts = (layout: Page['layout'] | null | undefined, meta?: Page['meta'] | null): HomeFacts => {
-  const blocks = layout || []
-  const find = <T extends Block['blockType']>(t: T) => blocks.filter((b): b is Of<T> => b.blockType === t)
+export const faqJsonLd = (faq: Faq[]) =>
+  faq.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }
+    : null
 
-  const kontakt = find('lbKontakt').flatMap((b) => b.karten || [])
-  const details = kontakt.map((k) => k.details || '').join('\n')
-  const sos = kontakt.find((k) => /notf[aä]ll/i.test(k.rolle || ''))
-
-  const info = find('lbInfo')[0]
-  const priceTopic = (info?.reiter || []).find((r) => (r.punkte || []).length > 1 && (r.punkte || []).every((p) => /:\s*\d[\d.,]*\s*€/.test(p.text)))
-  const prices = (priceTopic?.punkte || []).map((p) => {
-    const m = p.text.match(/^(.+?):\s*(\d[\d.,]*)\s*€/)
-    return { label: clean(m?.[1] || p.text), wert: m?.[2]?.replace(',', '.') || '' }
-  })
-
-  const faq = find('lbFaq')
-    .flatMap((b) => b.fragen || [])
-    .map((f) => ({ q: clean(f.frage), a: clean(lexicalText(f.antwort)) }))
-    .filter((f) => f.q && f.a)
-
-  const spec = find('lbSteckbrief')
-    .flatMap((b) => b.zeilen || [])
-    .map((z) => ({ k: clean(z.frage), v: clean(z.antwort) }))
-
-  return {
-    email: details.match(EMAIL)?.[0] || null,
-    phone: (sos?.details || '').match(PHONE)?.[0] || null,
-    prices,
-    priceNote: clean(priceTopic?.text || ''),
-    faq,
-    spec,
-    description: clean(meta?.description || ''),
-  }
-}
+const preisliste = ({ preise }: Lager) => [
+  { label: 'erstes Kind', wert: preise.erstes },
+  { label: 'zweites Kind', wert: preise.zweites },
+  { label: 'ab dem dritten Kind', wert: preise.weitere },
+]
 
 const day = (d?: string | null) => (d ? d.slice(0, 10) : undefined)
 
 /** Strukturierte Daten nach schema.org für die Startseite. */
-export const jsonLd = (url: string, lager: Lager | null, facts: HomeFacts, title: string) => {
+export const jsonLd = (url: string, lager: Lager, description: string, title: string) => {
   const base = url.replace(/\/$/, '')
   const address = {
     '@type': 'PostalAddress',
@@ -112,12 +80,8 @@ export const jsonLd = (url: string, lager: Lager | null, facts: HomeFacts, title
       { '@type': 'City', name: 'Syke' },
       { '@type': 'AdministrativeArea', name: 'Landkreis Diepholz' },
     ],
-    ...(facts.email
-      ? {
-          email: facts.email,
-          contactPoint: [{ '@type': 'ContactPoint', contactType: 'Lagerleitung', email: facts.email, availableLanguage: 'de' }],
-        }
-      : {}),
+    email: lager.email,
+    contactPoint: [{ '@type': 'ContactPoint', contactType: 'Lagerleitung', email: lager.email, availableLanguage: 'de' }],
   }
   const graph: Record<string, unknown>[] = [
     org,
@@ -134,19 +98,18 @@ export const jsonLd = (url: string, lager: Lager | null, facts: HomeFacts, title
       '@id': `${base}/#page`,
       url: `${base}/`,
       name: title,
-      ...(facts.description ? { description: facts.description } : {}),
+      ...(description ? { description } : {}),
       isPartOf: { '@id': `${base}/#web` },
       about: { '@id': `${base}/#org` },
       inLanguage: 'de',
-      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['#steckbrief .spec', '#fragen .faq'] },
     },
   ]
-  if (lager?.beginn) {
+  if (lager.beginn) {
     const ages = (lager.alter || '').match(/\d+/g)?.map(Number) || [8, 14]
     graph.push({
       '@type': 'Event',
       name: `Zeltlager Syke ${lager.jahr}`,
-      ...(facts.description ? { description: facts.description } : {}),
+      ...(description ? { description } : {}),
       startDate: day(lager.beginn),
       endDate: day(lager.ende || lager.beginn),
       eventStatus: 'https://schema.org/EventScheduled',
@@ -163,26 +126,15 @@ export const jsonLd = (url: string, lager: Lager | null, facts: HomeFacts, title
       typicalAgeRange: `${ages[0]}-${ages[1] ?? ages[0]}`,
       inLanguage: 'de',
       isAccessibleForFree: false,
-      ...(facts.prices.length
-        ? {
-            offers: facts.prices
-              .filter((p) => p.wert)
-              .map((p) => ({
-                '@type': 'Offer',
-                name: p.label,
-                price: p.wert,
-                priceCurrency: 'EUR',
-                url: `${base}/#anmelden`,
-                ...(lager.anmeldeLink ? { availability: 'https://schema.org/InStock' } : {}),
-              })),
-          }
-        : {}),
-    })
-  }
-  if (facts.faq.length) {
-    graph.push({
-      '@type': 'FAQPage',
-      mainEntity: facts.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      // Vor dem Anmeldestart sind die Preise nur vorläufig und gehören nicht in die Suchergebnisse
+      offers: (lager.anmeldeLink ? preisliste(lager) : []).map((p) => ({
+        '@type': 'Offer',
+        name: p.label,
+        price: p.wert,
+        priceCurrency: 'EUR',
+        url: `${base}/anmeldung`,
+        availability: 'https://schema.org/InStock',
+      })),
     })
   }
   return { '@context': 'https://schema.org', '@graph': graph }
@@ -192,7 +144,12 @@ const dateFmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long'
 const dayOnly = new Intl.DateTimeFormat('de-DE', { day: 'numeric', timeZone: 'Europe/Berlin' })
 
 /** Kurzinfos als Markdown für KI-Assistenten (https://llmstxt.org). */
-export const llmsTxt = (url: string, lager: Lager | null, facts: HomeFacts) => {
+export const llmsTxt = (
+  url: string,
+  lager: Lager,
+  seiten: { slug?: string | null; title: string; text?: string | null }[],
+  faq: Faq[],
+) => {
   const base = url.replace(/\/$/, '')
   const lines: string[] = [
     '# Zeltlager Syke',
@@ -201,38 +158,28 @@ export const llmsTxt = (url: string, lager: Lager | null, facts: HomeFacts) => {
     '',
   ]
   const facts2: string[] = []
-  if (lager?.beginn) {
+  if (lager.beginn) {
     const a = new Date(lager.beginn)
     const b = new Date(lager.ende || lager.beginn)
     const tage = Math.round((b.getTime() - a.getTime()) / 86400000) + 1
     facts2.push(`- Termin: ${dayOnly.format(a)}. bis ${dateFmt.format(b)} (${tage} Tage)`)
   }
-  if (lager?.alter) facts2.push(`- Alter: ${clean(lager.alter)}`)
-  facts.spec.forEach((s) => {
-    if (!/^(wann|für wen)$/i.test(s.k)) facts2.push(`- ${s.k}: ${s.v}`)
-  })
-  if (!facts.spec.length && facts.prices.length) {
-    facts2.push(`- Teilnehmerbeitrag: ${facts.prices.map((p) => `${p.wert} € ${p.label}`).join(', ')}`)
-  }
-  const has = (k: RegExp) => facts.spec.some((x) => k.test(x.k))
-  if (lager?.anmeldeLink) facts2.push(`- Anmeldeformular: ${lager.anmeldeLink}`)
-  else if (!has(/anmeldung/i)) facts2.push('- Anmeldung: Online-Formular, Link folgt auf der Website')
-  if (facts.email && !has(/kontakt/i)) facts2.push(`- E-Mail: ${facts.email}`)
+  if (lager.alter) facts2.push(`- Alter: ${clean(lager.alter)}`)
+  facts2.push(`- Teilnehmerbeitrag${lager.anmeldeLink ? '' : ' (noch nicht bestätigt)'}: ${preisliste(lager).map((p) => `${p.wert} € ${p.label}`).join(', ')}`)
+  facts2.push(lager.anmeldeLink ? `- Anmeldeformular: ${lager.anmeldeLink}` : '- Anmeldung: noch nicht offen, Interessierte schreiben eine E-Mail')
+  facts2.push(`- E-Mail: ${lager.email}`)
   facts2.push(`- Postanschrift: ${ORG.parent}, ${ORG.street}, ${ORG.zip} ${ORG.city}`)
-  if (facts2.length) lines.push(`## Zeltlager ${lager?.jahr || ''} – Fakten`.trim(), '', ...facts2, '')
+  if (facts2.length) lines.push(`## Zeltlager ${lager.jahr || ''} – Fakten`.trim(), '', ...facts2, '')
 
-  if (facts.faq.length) {
+  if (faq.length) {
     lines.push('## Häufige Fragen', '')
-    facts.faq.forEach((f) => lines.push(`### ${f.q}`, '', f.a, ''))
+    faq.forEach((f) => lines.push(`### ${f.q}`, '', f.a, ''))
   }
   lines.push(
     '## Seiten',
     '',
-    `- [Startseite](${base}/): Überblick, Tagesablauf, Teilnehmerbeitrag, Packliste, Fragen, Kontakt`,
-    `- [Steckbrief](${base}/#steckbrief): die wichtigsten Fakten in Zeilen`,
-    `- [Fragen und Antworten](${base}/#fragen)`,
+    ...seiten.map((s) => `- [${s.title}](${base}/${s.slug === 'home' ? '' : s.slug})${s.text ? `: ${clean(s.text)}` : ''}`),
     `- [Neuigkeiten](${base}/posts): Lagerberichte und Infos`,
-    `- [Impressum und Datenschutz](${base}/impressum-datenschutz)`,
     '',
   )
   return lines.join('\n')

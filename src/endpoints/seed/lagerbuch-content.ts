@@ -1,5 +1,5 @@
 /**
- * Startinhalte der Website, übernommen aus dem Lagerbuch-Entwurf und von
+ * Startinhalte der Website, übernommen aus dem Entwurf „Im Grünen“ und von
  * zeltlager-syke.de. Werden beim Klick auf „Inhalte einspielen“ im Admin in
  * die Datenbank geschrieben und danach nur noch im Admin gepflegt.
  *
@@ -61,550 +61,900 @@ export const richText = (...paragraphs: (string | Inline[] | { h2: string } | { 
 
 const EMAIL = 'leitung@zeltlager-syke.de'
 
-
 export const lagerData: Omit<Lager, 'id' | 'createdAt' | 'updatedAt'> = {
   jahr: 2027,
   beginn: '2027-08-06T10:00:00.000Z',
   ende: '2027-08-15T10:00:00.000Z',
   alter: '8 bis 14 Jahre',
+  email: EMAIL,
+  notfallnummer: '0176 55055907',
   anmeldeLink: '',
-  hinweisleiste: 'Termin 2027 steht: 6. bis 15. August · ==Anmeldestart wird noch bekannt gegeben==',
-  aufEinenBlick: [
-    { icon: 'cal', bezeichnung: 'Termin', wert: '6.–15. August\nSommer 2027. Abfahrt und Rückkehr am Pfarrheim.' },
-    { icon: 'tent', bezeichnung: 'Zeltplatz', wert: '==Wird noch verraten.==\n2026 waren wir in Langwege bei Dinklage.' },
-    { icon: 'euro', bezeichnung: 'Teilnehmerbeitrag', wert: '105 €\nab dem dritten Kind. Essen, Betreuung und Programm inklusive.' },
-    { icon: 'compass', bezeichnung: 'Anmeldung', wert: 'Online. In fünf Minuten.\nStart für 2027 ==noch offen==. Frist meist einen Monat vor Beginn.' },
-    { icon: 'mail', bezeichnung: 'Kontakt nach Hause', wert: 'Post ja. Besuch lieber nicht.\nIn den Workshop-Zeiten dürfen die Kinder zu Hause anrufen.' },
-    { icon: 'fire', bezeichnung: 'Tradition', wert: 'Bannerüberfall.\nNach der Murmelrunde kann nur noch eins die Kinder wecken. Eltern dürfen übrigens gern nachts als Bannerdiebe vorbeikommen.' },
-    { icon: 'star', bezeichnung: 'Lagershop', wert: '1 €\nNach dem Mittagessen gibt es Süßigkeiten. Taschengeld also gern in Münzen.' },
-  ],
-  konto: {
-    iban: 'DE82 2915 1700 1012 0438 71',
-    verwendungszweck: 'Name des Kindes. Eine Zahlungsbestätigung verschicken wir nicht, wir melden uns mit allen Infos zum Lager.',
-  },
+  knopfVorher: 'Bescheid bekommen',
+  knopfOffen: 'Kind anmelden',
+  hinweisleiste: '',
+  preise: { erstes: 130, zweites: 120, weitere: 105 },
+  konto: { iban: 'DE82 2915 1700 1012 0438 71', verwendungszweck: 'Name Ihres Kindes' },
 }
 
 export const headerData: Omit<Header, 'id' | 'createdAt' | 'updatedAt'> = {
   navItems: [
-    { label: 'Das Lager', url: '#ueberblick' },
-    { label: 'Ein Tag', url: '#tag' },
-    { label: 'Beitrag', url: '#beitrag' },
-    { label: 'Fragen', url: '#fragen' },
-    { label: 'Kontakt', url: '#kontakt' },
+    { label: 'Ein Tag', url: '/ein-tag' },
+    { label: 'Betreuung', url: '/betreuung' },
+    { label: 'Heimweh', url: '/erstes-mal' },
+    { label: 'Packliste', url: '/packliste' },
+    { label: 'Anmeldung', url: '/anmeldung' },
+    { label: 'Fragen', url: '/fragen' },
   ],
-  untertitel: null,
-  kopfLinks: [],
-  kontaktText: 'Neuigkeiten',
-  kontaktLink: '/posts',
-  anmeldeText: 'Anmelden',
+  menue: [
+    {
+      titel: 'Kennenlernen',
+      links: [
+        { label: 'Ein Tag im Lager', url: '/ein-tag' },
+        { label: 'Betreuung und Sicherheit', url: '/betreuung' },
+        { label: 'Zum ersten Mal weg', url: '/erstes-mal' },
+      ],
+    },
+    {
+      titel: 'Vorbereiten',
+      links: [
+        { label: 'Anmeldung und Beitrag', url: '/anmeldung' },
+        { label: 'Packliste', url: '/packliste' },
+      ],
+    },
+    { titel: 'Im August', links: [{ label: 'Während des Lagers', url: '/waehrend-des-lagers' }] },
+    { titel: 'Alles andere', links: [{ label: 'Fragen und Kontakt', url: '/fragen' }] },
+  ],
+  leisteText: 'Fragen',
+  leisteLink: '/fragen',
 }
 
-export const footerData: Omit<Footer, 'id' | 'createdAt' | 'updatedAt'> = {
-  beschreibung:
-    'Zeltlager Syke: Kinderzeltlager und Ferienfreizeit der St.-Paulus-Kirchengemeinde Syke (Landkreis Diepholz), Teil der Pfarreiengemeinschaft Emmaus. Danke an unseren Sponsor, das Bonifatiuswerk.\nBeiträge und Abläufe nach Stand 2026. Ort und Anmeldestart für 2027 werden rechtzeitig bekannt gegeben.',
-  spalten: [
-    {
-      titel: 'Zeltlager',
-      links: [
-        { label: 'Lager 2027', url: '#ueberblick' },
-        { label: 'Tagesablauf', url: '#tag' },
-        { label: 'Eindrücke', url: '#eindruecke' },
-        { label: 'Team', url: '#team' },
-        { label: 'Neuigkeiten', url: '/posts' },
-      ],
-    },
-    {
-      titel: 'Für Eltern',
-      links: [
-        { label: 'Steckbrief', url: '#steckbrief' },
-        { label: 'Fragen', url: '#fragen' },
-        { label: 'Teilnehmerbeitrag', url: '#beitrag' },
-        { label: 'Termine', url: '#termine' },
-        { label: 'Formulare', url: '#dokumente' },
-      ],
-    },
-    {
-      titel: 'Für Kinder',
-      links: [
-        { label: 'Packliste', url: '#packliste' },
-        { label: 'Programm', url: '#programm' },
-        { label: 'Anmeldung', url: '#anmelden' },
-      ],
-    },
-    {
-      titel: 'Kontakt',
-      links: [
-        { label: 'E-Mail an die Leitung', url: `mailto:${EMAIL}` },
-        { label: 'Impressum', url: '/impressum-datenschutz#impressum' },
-        { label: 'Datenschutz', url: '/impressum-datenschutz#datenschutz' },
-      ],
-    },
+/** Bild-Schlüssel (Dateiname ohne Endung) → ID in den Medien. Fehlt ein Bild, bleibt sein Platz grün. */
+export type Bilder = Record<string, number>
+/** Seitenadresse → ID, für die Verweise unter „Weiterlesen“. */
+export type SeitenIds = Record<string, number>
+
+export const footerData = (b: Bilder): Omit<Footer, 'id' | 'createdAt' | 'updatedAt'> => ({
+  titel: 'Bis zum Sommer!',
+  beschreibung: 'Alia Bormann, Lena Demske und Edwin Rheindt leiten das Lager.',
+  anschrift: 'Kath. Kirche Sankt Paulus\nAuf den Wührden 15\n28857 Syke',
+  links: [
+    ...(headerData.navItems || []),
+    { label: 'Während des Lagers', url: '/waehrend-des-lagers' },
+    { label: 'Impressum', url: '/impressum-datenschutz#impressum' },
+    { label: 'Datenschutz', url: '/impressum-datenschutz#datenschutz' },
   ],
-  copyright: '© Zeltlager Syke',
-  handschrift: '',
+  bilder: ['g-banner', 'g-see', 'kiosk', 'g-wald', 'wiese', 'g-feuer'].map((k) => b[k]).filter(Boolean),
+})
+
+/** Bildbeschreibung und Fokuspunkt (Prozent von links und oben) der Startbilder. */
+export const bilder: Record<string, { alt: string; fokus: [number, number] }> = {
+  'g-zelte': { alt: 'Zeltkreis mit Lagerfeuer, Kindern und dem Lagerbanner', fokus: [62, 25] },
+  'g-kueche': { alt: 'Kinder stehen an der Lagerküche an', fokus: [55, 50] },
+  'g-wald': { alt: 'Kinder vor einem Waldlager', fokus: [62, 50] },
+  'g-kiosk': { alt: 'Kinder vor dem Lagershop', fokus: [62, 50] },
+  'g-see': { alt: 'Kinder baden im See', fokus: [72, 42] },
+  'g-feuer': { alt: 'Kinder sitzen am Lagerfeuer', fokus: [55, 50] },
+  'g-banner': { alt: 'Bannerdiebe schleichen sich nachts an die Fahne', fokus: [70, 50] },
+  'g-wiese': { alt: 'Bühne, Zelte und Badesee', fokus: [50, 40] },
+  'g-sani': { alt: 'Sanitätszelt und Team auf dem Zeltplatz', fokus: [57, 50] },
+  'g-leitung': { alt: 'Das Team am Leitungszelt', fokus: [50, 45] },
+  'g-pfarrheim': { alt: 'Kinder steigen am Pfarrheim in den Bus', fokus: [72, 50] },
+  'g-plan': { alt: 'Lagerplan von oben', fokus: [50, 50] },
+  zelte: { alt: 'Zelte im Kreis', fokus: [50, 39] },
+  see: { alt: 'Kinder im See', fokus: [52, 25] },
+  feuer: { alt: 'Kinder am Feuer', fokus: [52, 28] },
+  kiosk: { alt: 'Lagershop', fokus: [50, 42] },
+  kueche: { alt: 'Kinder sitzen an Tischen vor der Küche', fokus: [55, 55] },
+  wald: { alt: 'Geländespiel im Wald', fokus: [50, 35] },
+  wiese: { alt: 'Show auf der Lagerbühne', fokus: [50, 35] },
+  banner: { alt: 'Bannerdiebe in der Nacht', fokus: [60, 40] },
+  leitung: { alt: 'Leitungszelt', fokus: [50, 50] },
 }
 
 type Layout = Page['layout']
+type Seite = {
+  title: string
+  slug: string
+  _status: 'published'
+  layout: Layout
+  vorschau?: Page['vorschau']
+  meta: { title: string; description: string }
+}
 
-const homeLayout: Layout = [
-  {
-    blockType: 'lbHero',
-    titel: 'Zeltlager Syke 2027: da wo man Abenteuer erlebt',
-    handschrift: 'Zehn Tage Natur, Abenteuer und Freundschaft.',
-    infozeile: 'Für Kinder von 8 bis 14 Jahren · 6. bis 15. August 2027',
-    buttonText: 'Kind anmelden',
-    buttonLink: '#anmelden',
-    mehrText: 'Mehr erfahren',
-    mehrLink: '#ueberblick',
-  },
-  {
-    blockType: 'lbCountdown',
-    vorher: 'Noch',
-    nachher: 'bis zur Abfahrt.',
-    waehrend: 'Das Zeltlager läuft gerade. Viele Grüße vom Zeltplatz!',
-    danach: 'Das war ein toller Sommer. Der Termin fürs nächste Jahr folgt bald.',
-  },
-  {
-    blockType: 'lbIntro',
-    anker: 'ueberblick',
-    einleitung: 'Jedes Jahr im Sommer brechen wir für zehn Tage auf.',
-    text: 'Um gemeinsam die Natur zu erleben, Abenteuer zu bestehen und neue Freundschaften zu schließen. **Seit mehr als zwei Jahrzehnten.** Getragen von Ehrenamtlichen der St.-Paulus-Kirchengemeinde Syke und offen für alle Kinder, egal welcher Konfession.',
-    zahlen: [
-      { zahl: '10', text: 'Tage Sommerfreizeit' },
-      { zahl: '8–14', text: 'Jahre alt' },
-      { zahl: '~14', text: 'Teamer:innen mit Juleica' },
-      { zahl: '20+', text: 'Sommer Erfahrung' },
-    ],
-  },
-  {
-    blockType: 'lbInfo',
-    anker: 'lager',
-    titel: 'Das Wichtigste.',
-    untertitel: 'Auf einen Blick.',
-    reiter: [
-      {
-        name: 'Teilnehmerbeitrag.',
-        kurzinfo: 'Damit jedes Kind mitfahren kann.',
-        text: '**Inklusive** Verpflegung, Betreuung und Programm. Kostenfrei stornieren bis zwei Wochen vor Beginn. ==Stand 2026==',
-        punkte: [
-          { text: 'erstes Kind: 130 €' },
-          { text: 'zweites Kind: 120 €' },
-          { text: 'ab dem dritten Kind: 105 €' },
-        ],
-        kontoAnzeigen: true,
-        zusatz: {
-          label: 'Finanzielle Hilfe',
-          titel: 'Geld soll kein Grund sein.',
-          text: 'Wenn Sie Unterstützung brauchen, hilft Jutta Sievers vertraulich weiter.',
-        },
-        button: 'keiner',
-      },
-    ],
-    blickButtonText: '',
-  },
-  {
-    blockType: 'lbTagesablauf',
-    anker: 'tag',
-    titel: 'Ein Tag im Lager.',
-    text: 'Vom Wecken bis zur Murmelrunde.',
-    eintraege: [
-      { zeit: '7:45', titel: 'Wecken', text: 'Erst mal in Ruhe wach werden und fertig machen.', icon: 'sun' },
-      { zeit: '8:15', titel: 'Tageseinstieg und Frühstück', text: 'Ein kleiner Impuls zum Nachdenken, dann wird gefrühstückt.', icon: 'cup' },
-      { zeit: 'Vormittag', titel: 'Laufspiele, Workshops oder Stadtausflug', text: 'Und jedes Jahr neue Herausforderungen wie Bouldern oder Kanufahren.', icon: 'saw' },
-      { zeit: '12:30', titel: 'Warmes Mittagessen', text: 'Danach öffnet der Lagershop: Süßigkeiten für 1 €.', icon: 'bowl' },
-      { zeit: 'Mittags', titel: 'Pause', text: 'Ausruhen, Zelt aufräumen, duschen. Gemeinsam mit den Teamer:innen kümmern wir uns um Duschen und Toiletten.', icon: 'moon' },
-      { zeit: '15:00', titel: 'Nachmittagsprogramm', text: 'Geländespiele, Schwimmen gehen oder eine Wasserschlacht.', icon: 'compass' },
-      { zeit: '18:30', titel: 'Abendessen', text: 'Spätestens jetzt steht es auf dem Tisch.', icon: 'plate' },
-      { zeit: 'Abends', titel: 'Spielshow oder Nachtwanderung', text: 'Die Teamer:innen bereiten Abendspiele und Spielshows vor.', icon: 'fire' },
-      { zeit: '22:00', titel: 'Abschlussrunde', text: 'Zähne putzen, ab ins Zelt und noch eine Murmelrunde mit den Zeltteamer:innen.', icon: 'tent' },
-    ],
-    notizen: [],
-  },
-  {
-    blockType: 'lbFotos',
-    anker: 'eindruecke',
-    titel: 'Eindrücke.',
-    text: 'So fühlt sich ein Sommer bei uns an.',
-    fotos: [],
-  },
-  {
-    blockType: 'lbTeam',
-    anker: 'team',
-    titel: 'Das Team.',
-    text: 'Ehrenamtlich, gut ausgebildet und mit Herz dabei.',
-    karten: [
-      {
-        icon: 'kid',
-        titel: 'Rund 14 Teamer:innen',
-        text: 'Einwöchiger Gruppenleiter-Kurs plus zwei Fortbildungen, erneuert alle zwei Jahre. Einige sind zusätzlich Rettungsschwimmer:innen oder Sanitäter:innen.',
-        handschrift: 'Alle mit Juleica.',
-      },
-      {
-        icon: 'bowl',
-        titel: 'Das Küchenteam',
-        text: 'Nahrhaftes Frühstück, warmes Mittagessen und ein leckeres Abendessen. Burger, Curry oder Chili con Carne?',
-        handschrift: 'Kein Magen knurrt.',
-      },
-      {
-        icon: 'compass',
-        titel: 'Die Leitung',
-        text: 'Behält den Überblick und ist Ansprechpartnerin für Eltern, Teamer:innen und Kinder. Wir bilden uns regelmäßig fort.',
-        handschrift: 'Immer ein offenes Ohr.',
-      },
-    ],
-  },
-  {
-    blockType: 'lbFotoband',
-    anker: 'seit-zwanzig-sommern',
-    titel: 'Seit über zwanzig Sommern.',
-    text: 'Manche kommen später als Teamer:innen zurück.',
-    platzhalter: 'Vollbild, z. B. Lagerfeuer bei Nacht',
-  },
-  {
-    blockType: 'lbTermine',
-    anker: 'termine',
-    titel: 'Termine.',
-    text: 'Zum Eintragen in den Familienkalender.',
-    termine: [
-      {
-        ohneDatum: 'folgt',
-        titel: 'Anmeldestart',
-        text: 'Sobald das Anmeldeformular online ist, steht es hier. ==Im E-Mail-Verteiler erfahren Sie es als Erste.==',
-      },
-      {
-        datum: '2027-07-06T10:00:00.000Z',
-        uhrzeit: '==voraussichtlich==',
-        titel: 'Anmeldeschluss',
-        text: 'In der Regel einen Monat vor Lagerbeginn. Die Plätze sind begrenzt, also lieber früh anmelden.',
-      },
-      {
-        datum: '2027-07-23T10:00:00.000Z',
-        titel: 'Kostenfrei stornieren bis',
-        text: 'Bis zwei Wochen vor Beginn ist eine Abmeldung kostenfrei. In Einzelfällen erstatten wir auch danach.',
-      },
-      {
-        datum: '2027-08-06T10:00:00.000Z',
-        uhrzeit: '==Uhrzeit und Treffpunkt folgen==',
-        titel: 'Abfahrt ins Lager',
-        text: 'Bitte die ausgefüllte Gesundheitserklärung nicht vergessen.',
-      },
-      {
-        datum: '2027-08-15T10:00:00.000Z',
-        uhrzeit: 'am Pfarrheim, ==Uhrzeit folgt==',
-        titel: 'Rückkehr',
-        text: 'Fundsachen geben wir direkt bei der Ankunft zurück.',
-      },
-    ],
-  },
-  {
-    blockType: 'lbKarten',
-    anker: 'programm',
-    titel: 'Programm.',
-    text: 'Klassiker, die jedes Jahr dazugehören. Und immer wieder Neues.',
-    darstellung: 'aufkleber',
-    hintergrund: 'weiss',
-    karten: [
-      { icon: 'compass', titel: 'Geländespiele' },
-      { icon: 'fire', titel: 'Lagerfeuer' },
-      { icon: 'wave', titel: 'Schwimmen gehen' },
-      { icon: 'saw', titel: 'Workshops' },
-      { icon: 'moon', titel: 'Nachtwanderung' },
-      { icon: 'star', titel: 'Spielshows' },
-      { icon: 'drop', titel: 'Wasserschlacht' },
-      { icon: 'boot', titel: 'Kanufahren' },
-      { icon: 'acorn', titel: 'Bouldern' },
-      { icon: 'bag', titel: 'Stadtausflug' },
-      { icon: 'euro', titel: 'Lagershop' },
-      { icon: 'tent', titel: 'Bannerüberfall' },
-    ],
-  },
-  {
-    blockType: 'lbKarten',
-    anker: 'erstes-mal',
-    titel: 'Zum ersten Mal dabei?',
-    text: 'Ein paar Tipps, damit der Start leicht fällt.',
-    darstellung: 'tipps',
-    hintergrund: 'mist',
-    karten: [
-      {
-        icon: 'heart',
-        titel: 'Heimweh ist ganz normal',
-        text: 'Gerade in den ersten Tagen vermissen manche Kinder ihr Zuhause. ==Unsere Teamer:innen kennen das und sind dann besonders für Ihr Kind da.==',
-      },
-      {
-        icon: 'mail',
-        titel: 'Post von zu Hause',
-        text: 'Ein Brief oder eine Karte ist herzlich willkommen und wird mit großer Freude geöffnet. ==Die Adresse bekommen Sie vor dem Lager.==',
-      },
-      {
-        icon: 'tel',
-        titel: 'Telefonieren',
-        text: 'In den Workshop-Zeiten dürfen die Kinder zu Hause anrufen. Möchte Ihr Kind telefonieren, kann es uns jederzeit ansprechen.',
-      },
-      {
-        icon: 'pill',
-        titel: 'Medikamente und Allergien',
-        text: 'Bitte tragen Sie alles Wichtige in die Gesundheitserklärung ein. ==Medikamente geben Sie bei der Abfahrt beschriftet bei der Leitung ab.==',
-      },
-      {
-        icon: 'bag',
-        titel: 'Alles beschriften',
-        text: 'Schreiben Sie den Namen auf Gepäck, Schlafsack und Trinkflasche. Fundsachen gibt es bei der Rückkehr am Pfarrheim.',
-      },
-      {
-        icon: 'euro',
-        titel: 'Taschengeld',
-        text: '==Ein kleines Taschengeld reicht völlig.== Im Lagershop gibt es Süßigkeiten für 1 €.',
-      },
-    ],
-  },
-  {
-    blockType: 'lbKarten',
-    anker: 'sicherheit',
-    titel: 'Sicherheit.',
-    text: 'Damit Sie ruhig schlafen können.',
-    darstellung: 'karten',
-    hintergrund: 'weiss',
-    karten: [
-      {
-        icon: 'shield',
-        titel: 'Ausgebildetes Team',
-        text: 'Alle Teamer:innen haben die Juleica und frischen sie alle zwei Jahre mit Fortbildungen auf.',
-      },
-      {
-        icon: 'heart',
-        titel: 'Erste Hilfe vor Ort',
-        text: 'Einige Teamer:innen sind Sanitäter:innen. Wird Ihr Kind krank, informieren wir Sie umgehend.',
-      },
-      {
-        icon: 'wave',
-        titel: 'Baden mit Aufsicht',
-        text: 'Einige Teamer:innen sind Rettungsschwimmer:innen. ==Geschwommen wird nur, wenn sie dabei sind.==',
-      },
-      {
-        icon: 'tel',
-        titel: 'Im Notfall erreichbar',
-        text: 'Während des Lagers erreichen Sie die Leitung unter 0176 55055907.',
-      },
-    ],
-  },
-  {
-    blockType: 'lbPackliste',
-    anker: 'packliste',
-    titel: 'Packliste.',
-    text: 'Zum Abhaken, am besten zusammen mit deinen Eltern.',
-    tipp: 'Dein Fortschritt bleibt in diesem Browser gespeichert. Tipp: Gepäck mit Namen beschriften!',
-    kategorien: [
-      { name: 'Schlafen', gegenstaende: [{ name: 'Schlafsack' }, { name: 'Isomatte' }] },
-      {
-        name: 'Anziehen',
-        gegenstaende: [
-          { name: 'Wetterfeste Kleidung' },
-          { name: 'Wechselkleidung' },
-          { name: 'Badesachen' },
-          { name: 'Festes Schuhwerk' },
-          { name: 'Kopfbedeckung' },
-        ],
-      },
-      { name: 'Schützen', gegenstaende: [{ name: 'Sonnencreme' }, { name: 'Insektenschutz' }] },
-      {
-        name: 'Unterwegs',
-        gegenstaende: [{ name: 'Trinkflasche' }, { name: 'Rucksack' }, { name: 'Namen aufs Gepäck' }],
-      },
-    ],
-    dokumente: [],
-  },
-  {
-    blockType: 'lbDownloads',
-    anker: 'dokumente',
-    titel: 'Formulare.',
-    text: 'Einmal ausdrucken, bitte.',
-    dokumente: [
-      { titel: 'Packliste', text: 'Alles, was in den Rucksack gehört.' },
-      {
-        titel: 'Einverständnis-, Gesundheits- und Datenschutzerklärung',
-        text: 'Bitte ausfüllen, unterschreiben und ==bei der Abfahrt mitbringen==.',
-      },
-    ],
-  },
-  {
-    blockType: 'lbSteckbrief',
-    anker: 'steckbrief',
-    titel: 'Steckbrief.',
-    text: 'Das Zeltlager Syke in zehn Zeilen.',
-    zeilen: [
-      { frage: 'Was', antwort: 'Zehntägige Sommerfreizeit mit Übernachtung im Zelt: Geländespiele, Workshops, Ausflüge, Lagerfeuer.' },
-      { frage: 'Für wen', antwort: 'Kinder und Jugendliche von 8 bis 14 Jahren, unabhängig von der Konfession.' },
-      { frage: 'Wann', antwort: '6. bis 15. August 2027, zehn Tage.' },
-      {
-        frage: 'Wo',
-        antwort: 'Abfahrt und Rückkehr am Pfarrheim der St.-Paulus-Gemeinde in Syke. Zeltplatz 2027: ==wird noch bekannt gegeben==.',
-      },
-      { frage: 'Kosten', antwort: '130 € für das erste, 120 € für das zweite, 105 € ab dem dritten Kind. ==Stand 2026==' },
-      { frage: 'Inklusive', antwort: 'Verpflegung, Betreuung rund um die Uhr, Programm und Ausflüge.' },
-      {
-        frage: 'Betreuung',
-        antwort: 'Rund 14 ehrenamtliche Teamer:innen mit Juleica, einige mit Rettungsschwimmer- oder Sanitätsausbildung.',
-      },
-      { frage: 'Anmeldung', antwort: 'Online über das Anmeldeformular, Frist meist einen Monat vor Beginn. Start 2027: ==noch offen==.' },
-      {
-        frage: 'Veranstalter',
-        antwort: 'Katholische St.-Paulus-Kirchengemeinde Syke, Pfarreiengemeinschaft Emmaus, Landkreis Diepholz.',
-      },
-      { frage: 'Kontakt', antwort: `${EMAIL}, Notfallnummer während des Lagers 0176 55055907.` },
-    ],
-  },
-  {
-    blockType: 'lbNeuigkeiten',
-    anker: 'neuigkeiten',
-    titel: 'Neuigkeiten.',
-    anzahl: 3,
-  },
-  {
-    blockType: 'lbFaq',
-    anker: 'fragen',
-    titel: 'Fragen und Antworten.',
-    fragen: [
-      {
-        frage: 'Wie melde ich mein Kind an?',
-        thema: 'Anmeldung & Kosten',
-        antwort: richText(
-          'Online über unser Anmeldeformular. Es zeigt Ihnen direkt, ob die Anmeldung erfolgreich war, eine extra Bestätigungs-E-Mail gibt es nicht. Falls das Formular Probleme macht, schreiben Sie uns einfach eine E-Mail.',
-        ),
-      },
-      {
-        frage: 'Wann endet die Anmeldefrist?',
-        thema: 'Anmeldung & Kosten',
-        antwort: richText(
-          'In der Regel einen Monat vor Beginn des Zeltlagers. Wir empfehlen aber, Ihr Kind so früh wie möglich anzumelden, da die Plätze begrenzt sind.',
-        ),
-      },
-      {
-        frage: 'Was kostet die Teilnahme?',
-        thema: 'Anmeldung & Kosten',
-        antwort: richText(
-          '130 € pro Kind, 120 € für das zweite und 105 € für das dritte und jedes weitere Kind. Darin enthalten sind Verpflegung, Betreuung und Programm. Brauchen Sie finanzielle Unterstützung, melden Sie sich gern bei uns.',
-        ),
-      },
-      {
-        frage: 'Was, wenn mein Kind doch nicht mitfahren kann?',
-        thema: 'Anmeldung & Kosten',
-        antwort: richText(
-          'Bis zwei Wochen vor Beginn können Sie kostenfrei stornieren. In Einzelfällen erstatten wir den Beitrag auch danach noch.',
-        ),
-      },
-      {
-        frage: 'Bekomme ich eine Zahlungsbestätigung?',
-        thema: 'Anmeldung & Kosten',
-        antwort: richText('Nein. Wir melden uns aber mit allen Informationen zum Zeltlager bei Ihnen.'),
-      },
-      {
-        frage: 'Wie lautet die Kontoverbindung?',
-        thema: 'Anmeldung & Kosten',
-        antwort: richText(
-          'IBAN DE82 2915 1700 1012 0438 71. Als Verwendungszweck bitte den Namen Ihres Kindes oder Ihrer Kinder angeben.',
-        ),
-      },
-      {
-        frage: 'Gibt es schon einen Termin fürs nächste Zeltlager?',
-        thema: 'Anmeldung & Kosten',
-        antwort: richText([
-          'Ja: Das Zeltlager 2027 findet vom 6. bis 15. August statt. Alle wichtigen Daten finden Sie unter ',
-          { text: 'Wichtige Termine', url: '#termine' },
-          '.',
-        ]),
-      },
-      {
-        frage: 'Kann ich mein Kind besuchen?',
-        thema: 'Im Lager',
-        antwort: richText(
-          'Wir bitten Sie, Ihr Kind während des Lagers nicht zu besuchen. Ein Gruß per Post ist herzlich willkommen, und in den Workshop-Zeiten dürfen die Kinder anrufen. Nachts als Bannerdieb sind Sie natürlich jederzeit eingeladen.',
-        ),
-      },
-      {
-        frage: 'Was passiert, wenn mein Kind krank wird?',
-        thema: 'Im Lager',
-        antwort: richText(
-          'Dann informieren wir Sie umgehend und finden gemeinsam eine Lösung. Einige unserer Teamer:innen sind Sanitäter:innen.',
-        ),
-      },
-      {
-        frage: 'Kann ich mein Kind telefonisch erreichen?',
-        thema: 'Im Lager',
-        antwort: richText(
-          'Bitte rufen Sie während des Lagers nur im Notfall an. Wenn Ihr Kind zu Hause anrufen möchte, kann es uns jederzeit ansprechen.',
-        ),
-      },
-      {
-        frage: 'Was muss mein Kind mitbringen?',
-        thema: 'Im Lager',
-        antwort: richText([
-          'Schlafsack, Isomatte, wetterfeste Kleidung, Wechselkleidung, Badesachen, festes Schuhwerk, Kopfbedeckung, Sonnencreme, Insektenschutz, Trinkflasche und Rucksack. Bitte beschriften Sie das Gepäck. Zum Abhaken gibt es unsere ',
-          { text: 'Packliste', url: '#packliste' },
-          '.',
-        ]),
-      },
-      {
-        frage: 'Was, wenn mein Kind etwas verliert?',
-        thema: 'Im Lager',
-        antwort: richText(
-          'Melden Sie sich gern, wir schauen nach. Fundsachen bewahren wir auf und verteilen sie bei der Ankunft am Pfarrheim, bevor Sie Ihr Kind abholen.',
-        ),
-      },
-    ],
-  },
-  {
-    blockType: 'lbKontakt',
-    anker: 'kontakt',
-    titel: 'Kontakt.',
-    text: 'Die Leitung hat immer ein offenes Ohr.',
-    karten: [
-      {
-        rolle: 'Lagerleitung',
-        name: 'Alia Bormann, Lena Demske und Edwin Rheindt',
-        details: `${EMAIL}\nKath. Kirche Sankt Paulus\nAuf den Wührden 15, 28857 Syke`,
-      },
-      {
-        rolle: 'Nur für Notfälle',
-        details:
-          '0176 55055907\nNur während des Zeltlagers erreichbar. Bitte rufen Sie sonst nicht an, die Kinder melden sich gern selbst.',
-      },
-    ],
-    kalender: { anzeigen: false },
-  },
-  {
-    blockType: 'lbAufruf',
-    titel: 'Bis bald am Lagerfeuer.',
-    text: 'Die Plätze sind begrenzt. Im E-Mail-Verteiler erfahren Sie als Erste vom Anmeldestart.',
-    buttonText: 'Zum Anmeldeformular',
-    zweiterText: 'In den Verteiler',
-    zweiterLink: `mailto:${EMAIL}?subject=E-Mail-Verteiler%20Zeltlager`,
-    hinweisOhneLink: 'Anmeldung öffnet bald',
-  },
-]
+const anmeldung = { art: 'anmeldung' as const }
+const zu = (text: string, link: string) => ({ art: 'link' as const, text, link })
+const weiter = (ids: SeitenIds, ...slugs: string[]): Layout[number] => ({
+  blockType: 'lbWeiter',
+  titel: 'Das könnte Sie auch interessieren',
+  seiten: slugs.map((s) => ids[s]).filter(Boolean),
+})
 
-
-export const homePage = {
+export const startseite = (b: Bilder): Seite => ({
   title: 'Startseite',
   slug: 'home',
-  _status: 'published' as const,
-  layout: homeLayout,
+  _status: 'published',
+  layout: [
+    {
+      blockType: 'lbHero',
+      titel: 'Zeltlager Syke',
+      text: 'Zehn Tage draußen für Kinder von 8 bis 14. Vom 6. bis 15. August 2027.',
+      bild: b['g-zelte'],
+      kranzRechts: 'Zehn Tage draußen ✦ Seit mehr als zwanzig Sommern ✦ Ab Syke',
+      kranzLinks: 'Lagerfeuer und Murmelrunde ✦ Geländespiele und Wasserschlacht',
+    },
+    {
+      blockType: 'lbEckdaten',
+      eintraege: [
+        { bezeichnung: 'Beitrag', wert: '130 €', zusatz: 'Stand 2026' },
+        { bezeichnung: 'Team', wert: 'Rund 14', zusatz: 'Alle mit Juleica' },
+        { bezeichnung: 'Abfahrt', wert: 'Pfarrheim Syke', zusatz: 'Uhrzeit folgt' },
+        { bezeichnung: 'Anmeldung', wert: 'Noch nicht offen', zusatz: 'Wir geben Bescheid' },
+      ],
+    },
+    {
+      blockType: 'lbSchnellwahl',
+      titel: 'Was möchten Sie wissen?',
+      kacheln: [
+        { symbol: 'uhr', text: 'Was machen die Kinder?', link: '/ein-tag' },
+        { symbol: 'team', text: 'Wer passt auf?', link: '/betreuung' },
+        { symbol: 'heimweh', text: 'Und bei Heimweh?', link: '/erstes-mal' },
+        { symbol: 'muenzen', text: 'Was kostet es, und wann geht es los?', link: '/anmeldung' },
+        { symbol: 'rucksack', text: 'Was muss mit?', link: '/packliste' },
+        { symbol: 'frage', text: 'Ich habe eine andere Frage', link: '/fragen' },
+      ],
+    },
+    {
+      blockType: 'lbRundbilder',
+      titel: 'Freunde finden, Neues wagen, draußen sein',
+      text: 'Lagerfeuer, Geländespiele, Schwimmen und jedes Jahr etwas Neues. So sehen zehn Tage im August bei uns aus.',
+      bilder: ['zelte', 'see', 'feuer', 'kiosk', 'kueche'].map((k) => b[k]).filter(Boolean),
+      knopf: zu('Einen Tag miterleben', '/ein-tag'),
+    },
+    {
+      blockType: 'lbProgramm',
+      schild: 'Programm',
+      titel: 'Langweilig wird es nicht',
+      karten: [
+        { bild: b.wald, titel: 'Geländespiele', text: 'Dazu Laufspiele am Vormittag.' },
+        { bild: b.see, titel: 'Schwimmen', text: 'Und natürlich die Wasserschlacht.' },
+        { bild: b.feuer, titel: 'Lagerfeuer', text: 'An manchen Abenden auch eine Nachtwanderung.' },
+        { bild: b.wiese, titel: 'Shows und Workshops', text: 'Oder ein Ausflug in die Stadt.' },
+        { bild: b.banner, titel: 'Bannerüberfall', text: 'Nachts wollen Diebe unsere Fahne klauen. Eltern dürfen mitklauen.' },
+      ],
+    },
+    {
+      blockType: 'lbVertrauen',
+      titel: 'Ihr Kind ist gut aufgehoben',
+      bild: b['g-sani'],
+      schilder: [{ text: 'Juleica' }, { text: 'Sanitäter:innen' }, { text: 'Tag und Nacht da' }],
+      punkte: [
+        {
+          titel: 'Rund 14 ausgebildete Teamer:innen',
+          text: 'Einwöchiger Kurs und zwei Fortbildungen, alle zwei Jahre aufgefrischt.',
+        },
+        { titel: 'Hilfe, wenn Ihr Kind krank wird', text: 'Wir informieren Sie umgehend und finden zusammen eine Lösung.' },
+        { titel: 'Notfallnummer während des Lagers', text: '[0176 55055907](tel:+4917655055907)' },
+      ],
+      knopf: zu('Mehr zur Betreuung', '/betreuung'),
+    },
+    {
+      blockType: 'lbZitat',
+      schild: 'Heimweh',
+      titel: 'Und wenn es zu Hause doch schöner ist?',
+      bilder: ['feuer', 'zelte', 'see'].map((k) => b[k]).filter(Boolean),
+      text: 'Heimweh ist ganz normal. Gerade in den ersten Tagen vermissen manche Kinder ihr Zuhause. Unsere Teamer:innen kennen das und sind dann besonders für Ihr Kind da.',
+      zusatz: 'Wer zu Hause anrufen möchte, kann uns jederzeit ansprechen.',
+      knopf: zu('Tipps und Postkarte', '/erstes-mal'),
+    },
+    {
+      blockType: 'lbPlan',
+      anker: 'plan',
+      schild: 'Rundgang',
+      titel: 'Unser Lagerplan',
+      text: 'Tippen Sie auf eine Nadel. Der Plan zeigt ein Beispiel.',
+      bild: b['g-plan'],
+      orte: [
+        { name: 'Zeltkreis', x: 59, y: 41, text: 'Hier schlafen die Kinder. Um 22 Uhr ist Murmelrunde.', bild: b['g-zelte'] },
+        { name: 'Lagerküche', x: 27, y: 53, text: 'Frühstück, warmes Mittagessen und Abendessen.', bild: b['g-kueche'] },
+        { name: 'Leitungszelt', x: 37, y: 69, text: 'Für alle Fragen, auch zu Medikamenten.', bild: b['g-leitung'] },
+        { name: 'Lagershop', x: 52, y: 65, text: 'Süßigkeiten für 1 €. Öffnet nach dem Mittagessen.', bild: b['g-kiosk'] },
+        { name: 'Bühne', x: 77, y: 62, text: 'Für Spielshows am Abend.', bild: b['g-wiese'] },
+        { name: 'Wasser', x: 84, y: 37, text: 'Schwimmen und Wasserschlacht.', bild: b['g-see'] },
+        { name: 'Banner', x: 45, y: 35, text: 'Unsere Fahne. Nachts wollen Bannerdiebe sie klauen.', bild: b['g-banner'] },
+      ],
+    },
+    {
+      blockType: 'lbTermine',
+      anker: 'termine',
+      schild: 'Vormerken',
+      titel: 'Diese Tage zählen',
+      darstellung: 'uebersicht',
+      termine: [
+        { titel: 'Anmeldeschluss, voraussichtlich', datum: '2027-07-06T10:00:00.000Z', text: 'Der Start folgt noch' },
+        { titel: 'Kostenfrei absagen', ohneDatum: 'bis 23. Juli' },
+        { titel: 'Abfahrt und Rückkehr', ohneDatum: '6. und 15. August', text: 'Uhrzeiten folgen' },
+      ],
+      anmeldeKnopf: true,
+      knopf: zu('Alles zur Anmeldung', '/anmeldung'),
+    },
+    { blockType: 'lbNeuigkeiten', anker: 'neuigkeiten', titel: 'Neuigkeiten', anzahl: 3 },
+    {
+      blockType: 'lbEinladungen',
+      karten: [
+        {
+          titel: 'Schon angemeldet?',
+          bild: b['g-kueche'],
+          text: 'Packen Sie zusammen und haken Sie ab.',
+          knopf: zu('Zur Packliste', '/packliste'),
+        },
+        { titel: 'Neu bei uns?', bild: b['g-feuer'], text: 'Wir schreiben Ihnen, sobald die Anmeldung öffnet.', knopf: anmeldung },
+      ],
+    },
+  ],
   meta: {
     title: 'Zeltlager Syke 2027 · Sommerfreizeit für Kinder von 8 bis 14',
     description:
-      'Zeltlager Syke 2027: zehn Tage Sommerfreizeit vom 6. bis 15. August für Kinder von 8 bis 14 Jahren. Natur, Abenteuer und Freundschaft mit erfahrenen Teamer:innen der St.-Paulus-Kirchengemeinde Syke. Ab 105 €.',
+      'Zeltlager Syke 2027: zehn Tage Sommerfreizeit vom 6. bis 15. August für Kinder von 8 bis 14 Jahren. Natur, Abenteuer und Freundschaft mit erfahrenen Teamer:innen der St.-Paulus-Kirchengemeinde Syke.',
   },
-}
+})
+
+const offen = (t: string) => `==${t}==`
+
+const fragen: Extract<Layout[number], { blockType: 'lbFaq' }>['fragen'] = [
+  {
+    frage: 'Was passiert, wenn mein Kind Heimweh hat?',
+    thema: 'Betreuung und Gesundheit',
+    antwort: richText('Heimweh ist ganz normal, gerade in den ersten Tagen. Unsere Teamer:innen kennen das und sind dann besonders für Ihr Kind da. Jeden Abend gibt es im Zelt eine Murmelrunde.'),
+    suchworte: 'traurig weinen vermissen angst allein nacht',
+  },
+  {
+    frage: 'Wer betreut die Kinder?',
+    thema: 'Betreuung und Gesundheit',
+    antwort: richText('Rund 14 ehrenamtliche Teamer:innen, rund um die Uhr. Alle haben die Juleica, die Jugendleiter-Card: ein einwöchiger Kurs und zwei Fortbildungen, aufgefrischt alle zwei Jahre.'),
+    suchworte: 'aufsicht betreuer ausbildung schlüssel leitung juleica',
+  },
+  {
+    frage: 'Was ist, wenn mein Kind krank wird?',
+    thema: 'Betreuung und Gesundheit',
+    antwort: richText('Einige Teamer:innen sind Sanitäter:innen. Wird Ihr Kind krank, informieren wir Sie umgehend und finden gemeinsam eine Lösung.'),
+    suchworte: 'arzt fieber verletzt unfall erste hilfe',
+  },
+  {
+    frage: 'Wie geben wir Medikamente und Allergien an?',
+    thema: 'Betreuung und Gesundheit',
+    antwort: richText('Tragen Sie beides in die Gesundheitserklärung ein. ==Medikamente geben Sie beschriftet bei der Leitung ab.=='),
+    suchworte: 'allergie asthma tabletten unverträglichkeit gesundheit',
+  },
+  {
+    frage: 'Wie sicher ist das Schwimmen?',
+    thema: 'Betreuung und Gesundheit',
+    antwort: richText('Einige Teamer:innen sind ausgebildete Rettungsschwimmer:innen.'),
+    suchworte: 'wasser see schwimmbad kanu rettung',
+  },
+  {
+    frage: 'Kann mein Kind zu Hause anrufen?',
+    thema: 'Kontakt nach Hause',
+    antwort: richText('Ja, in den Workshop-Zeiten. Und wer zwischendurch anrufen möchte, kann uns jederzeit ansprechen. Bitte rufen Sie selbst nur im Notfall an.'),
+    suchworte: 'telefon telefonieren handy smartphone erreichen',
+  },
+  {
+    frage: 'Darf ein eigenes Handy mit?',
+    thema: 'Kontakt nach Hause',
+    antwort: richText('==Die Handyregel für 2027 ergänzen wir noch.=='),
+    suchworte: 'smartphone telefon regel',
+  },
+  {
+    frage: 'Dürfen wir zu Besuch kommen?',
+    thema: 'Kontakt nach Hause',
+    antwort: richText('Tagsüber bitte lieber nicht. Nachts schon eher: Beim Bannerüberfall sind Eltern als Bannerdiebe herzlich eingeladen.'),
+    suchworte: 'besuchen eltern banner',
+  },
+  {
+    frage: 'Wann und wie melden wir unser Kind an?',
+    thema: 'Geld und Anmeldung',
+    antwort: richText('Online über unser Formular. ==Der Start für 2027 steht noch nicht fest.== Wenn Sie uns kurz schreiben, geben wir Ihnen Bescheid. Die Plätze sind begrenzt.'),
+    suchworte: 'anmeldung formular buchen platz frist registrieren start',
+  },
+  {
+    frage: 'Was ist im Beitrag enthalten?',
+    thema: 'Geld und Anmeldung',
+    antwort: richText('Verpflegung, Betreuung rund um die Uhr, Programm und Ausflüge. Dazu kommt nur ein kleines Taschengeld für den Lagershop. Süßigkeiten kosten dort 1 €.'),
+    suchworte: 'kosten preis taschengeld geld beitrag',
+  },
+  {
+    frage: 'Und wenn der Beitrag für uns zu hoch ist?',
+    thema: 'Geld und Anmeldung',
+    antwort: richText('Geld soll kein Grund sein, zu Hause zu bleiben. Jutta Sievers hilft vertraulich weiter. Schreiben Sie uns einfach.'),
+    suchworte: 'zuschuss unterstützung ermäßigung finanziell teuer',
+  },
+  {
+    frage: 'Können wir wieder absagen?',
+    thema: 'Geld und Anmeldung',
+    antwort: richText('Bis zwei Wochen vor Beginn kostenfrei, also bis zum 23. Juli 2027. In Einzelfällen erstatten wir den Beitrag auch danach noch.'),
+    suchworte: 'stornieren rücktritt abmelden',
+  },
+  {
+    frage: 'Was gibt es zu essen?',
+    thema: 'Alltag im Lager',
+    antwort: richText('Frühstück, warmes Mittagessen und Abendessen aus der eigenen Lagerküche, zum Beispiel Chili con Carne, Burger oder Curry. ==Angaben zu vegetarischem Essen ergänzen wir noch.=='),
+    suchworte: 'vegetarisch vegan küche verpflegung allergie',
+  },
+  {
+    frage: 'Mein Kind war noch nie so lange weg. Geht das?',
+    thema: 'Alltag im Lager',
+    antwort: richText('So klappt der Start: Packen Sie gemeinsam, reden Sie vorher über Heimweh und schreiben Sie eine Postkarte. Post wird im Lager mit großer Freude geöffnet.'),
+    suchworte: 'erstes mal neu vorbereitung brief post alter',
+  },
+  {
+    frage: 'Wo ist das Lager und wie kommen die Kinder hin?',
+    thema: 'Alltag im Lager',
+    antwort: richText('Abfahrt und Rückkehr sind am Pfarrheim der St.-Paulus-Gemeinde in Syke. ==Zeltplatz und Uhrzeiten für 2027 folgen.== 2026 waren wir in Langwege bei Dinklage.'),
+    suchworte: 'ort anreise abfahrt bus treffpunkt zeltplatz uhrzeit adresse wo',
+  },
+  {
+    frage: 'Muss mein Kind katholisch sein?',
+    thema: 'Alltag im Lager',
+    antwort: richText('Nein. Veranstalter ist die katholische St.-Paulus-Kirchengemeinde Syke, aber das Lager ist offen für alle Kinder, egal welcher Konfession.'),
+    suchworte: 'kirche religion konfession evangelisch glaube träger veranstalter',
+  },
+  {
+    frage: 'Was passiert mit Fundsachen?',
+    thema: 'Alltag im Lager',
+    antwort: richText('Die verteilen wir direkt bei der Ankunft, bevor Sie Ihr Kind abholen.'),
+    suchworte: 'verloren vergessen rückkehr',
+  },
+]
+
+export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
+  {
+    title: 'Ein Tag im Lager',
+    slug: 'ein-tag',
+    _status: 'published',
+    vorschau: {
+      text: 'Vom Wecken bis zur Murmelrunde',
+      bild: b['g-see'],
+      suchworte: 'Tagesablauf Programm Aktivitäten Uhrzeit Wecken Schlafen Spiele Workshop Ausflug Nachtwanderung',
+    },
+    layout: [
+      {
+        blockType: 'lbSeitenkopf',
+        schild: 'Programm',
+        titel: 'Ein Tag im Lager',
+        text: 'Scrollen Sie einmal vom Wecken bis zur Nachtruhe. So sieht ein üblicher Tag aus.',
+        bild: b['g-wiese'],
+      },
+      {
+        blockType: 'lbTagesablauf',
+        eintraege: [
+          { zeit: '7:45', kurz: 'Wecken', titel: 'Guten Morgen!', text: 'Der Tag beginnt um Viertel vor acht im Zeltkreis.', bild: b['g-zelte'] },
+          {
+            zeit: '8:15',
+            kurz: 'Frühstück',
+            titel: 'Erst mal stärken',
+            text: 'Nach dem gemeinsamen Tageseinstieg gibt es Frühstück aus der Lagerküche.',
+            merkTitel: 'Essen und Allergien',
+            merkText: `Tragen Sie Allergien und Unverträglichkeiten in die Gesundheitserklärung ein. ${offen('Angaben zu vegetarischem Essen folgen.')}`,
+            bild: b['g-kueche'],
+          },
+          {
+            zeit: 'Vormittag',
+            kurz: 'Programm',
+            titel: 'Raus ins Abenteuer',
+            text: 'Laufspiele, Workshops oder ein Stadtausflug. Jedes Jahr kommt etwas Neues dazu, zum Beispiel Bouldern oder Kanufahren.',
+            merkTitel: 'Kurz zu Hause anrufen?',
+            merkText: 'Das geht in den Workshop-Zeiten.',
+            bild: b['g-wald'],
+          },
+          {
+            zeit: '12:30',
+            kurz: 'Mittagessen',
+            titel: 'Mittag und Lagershop',
+            text: 'Mittags wird warm gegessen, zum Beispiel Chili con Carne, Burger oder Curry. Danach öffnet der Lagershop, und es ist Zeit für Pause, Aufräumen und Dusche.',
+            merkTitel: 'Taschengeld',
+            merkText: 'Süßigkeiten kosten 1 €. Ein kleiner Betrag in Münzen reicht.',
+            bild: b['g-kiosk'],
+          },
+          {
+            zeit: '15:00',
+            kurz: 'Nachmittag',
+            titel: 'Wald oder Wasser',
+            text: 'Am Nachmittag geht es ins Geländespiel, zum Schwimmen oder in die Wasserschlacht.',
+            merkTitel: 'Rund ums Baden',
+            merkText: 'Einige Teamer:innen sind ausgebildete Rettungsschwimmer:innen.',
+            bild: b['g-see'],
+          },
+          { zeit: '18:30', kurz: 'Abendessen', titel: 'Alle an einen Tisch', text: 'Abendessen, erzählen, durchatmen.', bild: b.kueche },
+          {
+            zeit: 'Abends',
+            kurz: 'Abendprogramm',
+            titel: 'Bühne frei',
+            text: 'Spielshow, Lagerfeuer oder Nachtwanderung. Jeder Abend ist anders.',
+            bild: b['g-feuer'],
+          },
+          {
+            zeit: '22:00',
+            kurz: 'Murmelrunde',
+            titel: 'Wie war dein Tag?',
+            text: 'Zähne putzen, ab in den Schlafsack, und dann reden alle im Zelt noch einmal mit ihren Teamer:innen. Danach darf nur noch eins die Kinder wecken: der Bannerüberfall.',
+            merkTitel: 'Eltern als Bannerdiebe',
+            merkText: 'Nachts versuchen Diebe, unsere Fahne zu klauen. Sie sind herzlich eingeladen mitzumachen.',
+            bild: b['g-banner'],
+          },
+        ],
+      },
+      weiter(ids, 'erstes-mal', 'packliste'),
+    ],
+    meta: {
+      title: 'Ein Tag im Lager',
+      description: 'So sieht ein Tag im Zeltlager Syke aus: Geländespiele, Workshops, Schwimmen, Lagerfeuer und die Murmelrunde um 22 Uhr.',
+    },
+  },
+  {
+    title: 'Betreuung und Sicherheit',
+    slug: 'betreuung',
+    _status: 'published',
+    vorschau: {
+      text: 'Wer für Ihr Kind da ist',
+      bild: b['g-sani'],
+      suchworte: 'Team Betreuer Juleica Leitung Sanitäter krank Medikamente Allergie Schwimmen Aufsicht Führungszeugnis Notfall',
+    },
+    layout: [
+      {
+        blockType: 'lbSeitenkopf',
+        schild: 'Betreuung',
+        titel: 'Wer für Ihr Kind da ist',
+        text: 'Rund 14 Teamer:innen, Tag und Nacht. Alle ausgebildet, alle ehrenamtlich dabei.',
+        bild: b['g-leitung'],
+      },
+      {
+        blockType: 'lbLeute',
+        schild: 'Lagerleitung',
+        titel: 'Ihre Ansprechpartner',
+        leute: [{ name: 'Alia Bormann' }, { name: 'Lena Demske' }, { name: 'Edwin Rheindt' }],
+        text: 'Schreiben Sie uns, bevor aus einer Frage eine Sorge wird.',
+      },
+      {
+        blockType: 'lbKarten',
+        titel: 'Was unser Team mitbringt',
+        farbe: 'blatt',
+        spalten: 'drei',
+        karten: [
+          {
+            symbol: 'team',
+            titel: 'Juleica für alle',
+            text: 'Die Jugendleiter-Card setzt einen einwöchigen Kurs und zwei Fortbildungen voraus. Alle zwei Jahre wird sie aufgefrischt.',
+          },
+          { symbol: 'erstehilfe', titel: 'Sanitäter:innen', text: 'Einige aus dem Team sind für den Ernstfall ausgebildet.' },
+          {
+            symbol: 'rettungsring',
+            titel: 'Rettungsschwimmer:innen',
+            text: 'Einige aus dem Team haben die Ausbildung, denn Baden gehört zum Programm.',
+          },
+        ],
+      },
+      {
+        blockType: 'lbKarten',
+        titel: 'Wenn etwas ist',
+        farbe: 'dunkel',
+        spalten: 'zwei',
+        karten: [
+          {
+            symbol: 'medizin',
+            titel: 'Medikamente und Allergien',
+            text: `Alles Wichtige steht in der Gesundheitserklärung, die Sie vor der Abfahrt ausfüllen. ${offen('Medikamente geben Sie beschriftet bei der Leitung ab.')}`,
+          },
+          { symbol: 'telefon', titel: 'Ihr Kind wird krank', text: 'Wir informieren Sie umgehend und finden gemeinsam eine Lösung.' },
+          {
+            symbol: 'heimweh',
+            titel: 'Ihr Kind hat Heimweh',
+            text: 'Das Team kennt das und nimmt sich Zeit. [Mehr zum ersten Mal weg](/erstes-mal)',
+          },
+          {
+            symbol: 'gespraech',
+            titel: 'Sie haben ein ungutes Gefühl',
+            text: 'Schreiben Sie der Lagerleitung. Während des Lagers gibt es für Notfälle eine [eigene Nummer](/waehrend-des-lagers).',
+          },
+        ],
+      },
+      {
+        blockType: 'lbZweispaltig',
+        schild: 'Kinderschutz',
+        titel: 'Das dürfen Sie uns fragen',
+        text: 'Gute Lager beantworten diese Fragen offen. Unsere Antworten ergänzen wir hier.',
+        farbe: 'hell',
+        fragen: [
+          { text: `Wie viele Kinder betreut eine Person? ${offen('folgt')}` },
+          { text: `Liegt ein erweitertes Führungszeugnis vor? ${offen('folgt')}` },
+          { text: `Wer ist Ansprechperson für Kinderschutz? ${offen('folgt')}` },
+          { text: `Wie werden die Zelte eingeteilt? ${offen('folgt')}` },
+        ],
+      },
+      {
+        blockType: 'lbZweispaltig',
+        schild: 'Über uns',
+        titel: 'Seit mehr als zwanzig Sommern',
+        farbe: 'gruen',
+        textRechts:
+          'Das Zeltlager gehört zur katholischen St.-Paulus-Kirchengemeinde Syke in der Pfarreiengemeinschaft Emmaus. Mitfahren können alle Kinder, egal welcher Konfession. Wir danken dem Bonifatiuswerk für die Unterstützung.',
+      },
+      weiter(ids, 'erstes-mal', 'waehrend-des-lagers'),
+    ],
+    meta: {
+      title: 'Betreuung und Sicherheit',
+      description: 'Rund 14 ehrenamtliche Teamer:innen mit Juleica betreuen die Kinder im Zeltlager Syke rund um die Uhr. So sorgen wir für Sicherheit.',
+    },
+  },
+  {
+    title: 'Zum ersten Mal weg',
+    slug: 'erstes-mal',
+    _status: 'published',
+    vorschau: {
+      text: 'Heimweh, Abschied und Post',
+      bild: b['g-feuer'],
+      suchworte: 'Heimweh traurig Angst Postkarte Brief Abschied vorbereiten',
+    },
+    layout: [
+      {
+        blockType: 'lbSeitenkopf',
+        schild: 'Heimweh',
+        titel: 'Zum ersten Mal so lange weg',
+        text: 'Aufregend für Ihr Kind, und für Sie auch. Mit ein wenig Vorbereitung klappt der Start leichter.',
+        bild: b['g-feuer'],
+      },
+      {
+        blockType: 'lbZitat',
+        text: 'Heimweh ist ganz normal. Gerade in den ersten Tagen vermissen manche Kinder ihr Zuhause. Unsere Teamer:innen kennen das und sind dann besonders für Ihr Kind da.',
+      },
+      {
+        blockType: 'lbAufklappen',
+        schild: 'Zusammen lesen',
+        titel: 'Was Kinder wissen wollen',
+        text: 'Lesen Sie die Fragen mit Ihrem Kind. Die Antworten sind für Ihr Kind geschrieben.',
+        fragen: [
+          {
+            frage: 'Und wenn ich dich vermisse?',
+            antwort: 'Das geht vielen so, gerade am Anfang. Sag deinen Teamer:innen Bescheid. Die kennen das und sind dann besonders für dich da.',
+          },
+          { frage: 'Kann ich zu Hause anrufen?', antwort: 'Ja, in den Workshop-Zeiten. Und wenn es dazwischen drückt, frag einfach.' },
+          { frage: 'Was, wenn ich krank werde?', antwort: 'Im Team sind Sanitäter:innen. Und wir sagen deinen Eltern Bescheid.' },
+          { frage: 'Was, wenn ich etwas verliere?', antwort: 'Fundsachen heben wir auf. Am Pfarrheim bekommst du sie wieder.' },
+          {
+            frage: 'Und wenn nachts etwas passiert?',
+            antwort: 'Vielleicht ist es der Bannerüberfall! Dann klaut jemand unsere Fahne, und ihr rettet sie.',
+          },
+        ],
+      },
+      {
+        blockType: 'lbKarten',
+        titel: 'So helfen Sie',
+        farbe: 'blatt',
+        spalten: 'drei',
+        karten: [
+          {
+            symbol: 'rucksack',
+            ton: 'gelb',
+            titel: 'Vor der Abfahrt',
+            text: 'Packen Sie gemeinsam. Zeigen Sie auf dem Kalender, wie lange zehn Tage sind. Ein Kuscheltier oder Foto hilft vielen Kindern am Abend.',
+          },
+          {
+            symbol: 'bus',
+            titel: 'Beim Abschied',
+            text: 'Sprechen Sie über das, worauf sich Ihr Kind freut. Ein kurzer, fröhlicher Abschied macht es leichter.',
+          },
+          {
+            symbol: 'gespraech',
+            ton: 'gruen',
+            titel: 'Am Telefon',
+            text: 'Fragen Sie nach schönen Erlebnissen. Geschichten von zu Hause machen die Sehnsucht oft größer.',
+          },
+        ],
+        fussnote: `Zum Teil nach [Tipps der AOK gegen Heimweh](https://www.aok.de/pk/magazin/familie/eltern/das-hilft-kindern-bei-heimweh/?reg=nw). ${offen('Wie wir ein vorzeitiges Abholen regeln, ergänzen wir noch.')}`,
+      },
+      {
+        blockType: 'lbPostkarte',
+        anker: 'postkarte',
+        schild: 'Post',
+        titel: 'Schreiben Sie eine Postkarte',
+        text: 'Post wird im Lager mit großer Freude geöffnet. Tippen Sie auf einen Satz oder schreiben Sie selbst, dann übertragen Sie den Text auf eine echte Karte.',
+        saetze: [
+          { text: 'Ich bin gespannt, was du alles erzählst!' },
+          { text: 'Was war heute das Beste am Tag?' },
+          { text: 'Habt ihr das Banner verteidigt?' },
+          { text: 'Genieß das Lagerfeuer für mich mit.' },
+          { text: 'Mit wem hast du heute gelacht?' },
+          { text: 'Du machst das super.' },
+        ],
+        hinweis: offen('Die Postadresse des Lagers folgt mit dem Zeltplatz.'),
+      },
+      weiter(ids, 'ein-tag', 'packliste'),
+    ],
+    meta: {
+      title: 'Zum ersten Mal weg: Heimweh und Vorbereitung',
+      description: 'Heimweh im Zeltlager ist normal. Tipps für Eltern vor der Abfahrt, beim Abschied und am Telefon, dazu Ideen für eine Postkarte.',
+    },
+  },
+  {
+    title: 'Packliste',
+    slug: 'packliste',
+    _status: 'published',
+    vorschau: {
+      text: 'Zum Abhaken, am besten zusammen',
+      bild: b['g-kiosk'],
+      suchworte: 'Packliste Koffer Schlafsack Isomatte Kleidung Rucksack mitnehmen Handtuch Formulare',
+    },
+    layout: [
+      {
+        blockType: 'lbSeitenkopf',
+        schild: 'Packliste',
+        titel: 'Was in den Rucksack kommt',
+        text: 'Haken Sie zusammen mit Ihrem Kind ab. Dann weiß es im Lager, wo alles steckt.',
+        bild: b['g-kiosk'],
+      },
+      {
+        blockType: 'lbPackliste',
+        kategorien: [
+          {
+            name: 'Schlafen',
+            gegenstaende: [{ name: 'Schlafsack' }, { name: 'Isomatte' }, { name: 'Kuscheltier oder Foto', hinweis: offen('Vorschlag') }],
+          },
+          {
+            name: 'Anziehen',
+            gegenstaende: [
+              { name: 'Wetterfeste Kleidung' },
+              { name: 'Wechselkleidung' },
+              { name: 'Festes Schuhwerk' },
+              { name: 'Unterwäsche und Socken', hinweis: offen('Vorschlag') },
+            ],
+          },
+          {
+            name: 'Wasser und Sonne',
+            gegenstaende: [
+              { name: 'Badesachen' },
+              { name: 'Kopfbedeckung' },
+              { name: 'Sonnencreme' },
+              { name: 'Insektenschutz' },
+              { name: 'Handtuch', hinweis: offen('Vorschlag') },
+              { name: 'Zahnbürste und Waschzeug', hinweis: offen('Vorschlag') },
+            ],
+          },
+          {
+            name: 'Für unterwegs',
+            gegenstaende: [
+              { name: 'Rucksack' },
+              { name: 'Trinkflasche' },
+              { name: 'Kleines Taschengeld', hinweis: 'Am liebsten in Münzen' },
+              { name: 'Taschenlampe', hinweis: offen('Vorschlag') },
+            ],
+          },
+          {
+            name: 'Papiere für die Abfahrt',
+            gegenstaende: [
+              { name: 'Einverständniserklärung' },
+              { name: 'Gesundheitserklärung', hinweis: 'Mit Allergien und Medikamenten' },
+              { name: 'Datenschutzerklärung' },
+              { name: 'Krankenkassenkarte', hinweis: offen('Vorschlag') },
+            ],
+          },
+        ],
+      },
+      {
+        blockType: 'lbKarten',
+        farbe: 'hell',
+        spalten: 'drei',
+        karten: [
+          {
+            symbol: 'anhaenger',
+            ton: 'gelb',
+            titel: 'Namen aufs Gepäck',
+            text: 'Schreiben Sie den Namen groß auf Gepäck, Schlafsack und Trinkflasche. Dann findet alles wieder nach Hause.',
+          },
+          {
+            symbol: 'gespraech',
+            titel: 'Handy',
+            text: `Zu Hause anrufen geht auch ohne eigenes Gerät. ${offen('Die Handyregel für 2027 folgt.')}`,
+          },
+          {
+            symbol: 'formular',
+            ton: 'gruen',
+            titel: 'Formulare',
+            text: `Die drei Erklärungen bringen Sie ausgefüllt und unterschrieben zur Abfahrt mit. ${offen('Der Download folgt zum Anmeldestart.')}`,
+          },
+        ],
+      },
+      weiter(ids, 'anmeldung', 'erstes-mal'),
+    ],
+    meta: {
+      title: 'Packliste',
+      description: 'Packliste fürs Zeltlager Syke zum Abhaken: Schlafsack, Isomatte, Kleidung, Badesachen und die Papiere für die Abfahrt.',
+    },
+  },
+  {
+    title: 'Anmeldung und Beitrag',
+    slug: 'anmeldung',
+    _status: 'published',
+    vorschau: {
+      text: 'Termine, Kosten und Absagen',
+      bild: b['g-pfarrheim'],
+      suchworte: 'Anmeldung Kosten Preis Beitrag Geschwister IBAN Überweisung Storno absagen Termine Frist Zuschuss',
+    },
+    layout: [
+      {
+        blockType: 'lbSeitenkopf',
+        schild: 'Anmeldung',
+        titel: 'Dabei sein im August',
+        text: 'Hier stehen alle Termine, der Beitrag und was gilt, wenn doch etwas dazwischenkommt.',
+        bild: b['g-pfarrheim'],
+      },
+      {
+        blockType: 'lbTermine',
+        schild: 'Termine',
+        titel: 'Von heute bis zur Rückkehr',
+        text: 'Die Anmeldung läuft online. Das Formular zeigt Ihnen direkt, ob alles geklappt hat, eine extra E-Mail gibt es nicht.',
+        darstellung: 'liste',
+        anmeldeKnopf: true,
+        termine: [
+          { ohneDatum: 'Jetzt', titel: 'Auf die Liste setzen lassen', text: 'Eine kurze E-Mail an uns reicht', hervorheben: true },
+          { ohneDatum: 'Folgt', titel: 'Anmeldung öffnet', text: 'Die Plätze sind begrenzt' },
+          { datum: '2027-07-06T10:00:00.000Z', titel: 'Anmeldeschluss', text: 'Voraussichtlich' },
+          { datum: '2027-07-23T10:00:00.000Z', titel: 'Bis hier kostenfrei absagen' },
+          { datum: '2027-08-06T10:00:00.000Z', titel: 'Abfahrt, Freitag', text: 'Pfarrheim Syke, Uhrzeit folgt' },
+          { datum: '2027-08-15T10:00:00.000Z', titel: 'Rückkehr, Sonntag', text: 'Pfarrheim Syke, Uhrzeit folgt' },
+        ],
+      },
+      {
+        blockType: 'lbBeitrag',
+        anker: 'beitrag',
+        schild: 'Beitrag',
+        titel: 'Alles drin',
+        text: `Essen, Betreuung rund um die Uhr, Programm und Ausflüge sind enthalten. Dazu kommt nur etwas Taschengeld für den Lagershop.\n\nDie Preise sind von 2026. ${offen('Für 2027 sind sie noch nicht bestätigt.')}`,
+      },
+      {
+        blockType: 'lbKarten',
+        farbe: 'hell',
+        spalten: 'drei',
+        karten: [
+          {
+            symbol: 'hilfe',
+            ton: 'gelb',
+            titel: 'Zu viel für Ihre Familie?',
+            text: `Geld soll kein Grund sein, zu Hause zu bleiben. Jutta Sievers hilft vertraulich weiter. Schreiben Sie an [${EMAIL}](mailto:${EMAIL}).`,
+          },
+          {
+            symbol: 'absage',
+            titel: 'Doch absagen?',
+            text: 'Bis zwei Wochen vor Beginn ist das kostenfrei. In Einzelfällen erstatten wir den Beitrag auch danach noch.',
+          },
+          {
+            symbol: 'pfarrheim',
+            ton: 'gruen',
+            titel: 'Wo ist das Lager?',
+            text: `${offen('Der Zeltplatz 2027 folgt.')} 2026 waren wir in Langwege bei Dinklage.`,
+          },
+        ],
+      },
+      { blockType: 'lbKonto', titel: 'Beitrag überweisen' },
+      weiter(ids, 'packliste', 'fragen'),
+    ],
+    meta: {
+      title: 'Anmeldung und Beitrag 2027',
+      description: 'Zeltlager Syke 2027: Termine, Teilnehmerbeitrag für ein oder mehrere Kinder, finanzielle Hilfe, Absagen und Kontoverbindung.',
+    },
+  },
+  {
+    title: 'Während des Lagers',
+    slug: 'waehrend-des-lagers',
+    _status: 'published',
+    vorschau: {
+      text: 'Notfallnummer, Anrufe und Post',
+      bild: b['g-leitung'],
+      suchworte: 'Notfall Nummer anrufen Post Besuch abholen Rückkehr Fundsachen',
+    },
+    layout: [
+      {
+        blockType: 'lbSeitenkopf',
+        schild: '6. bis 15. August',
+        titel: 'Notfall? Rufen Sie an.',
+        text: 'Nur für Notfälle und nur während des Lagers erreichbar.',
+        notruf: true,
+      },
+      {
+        blockType: 'lbLive',
+        hinweis: 'Das ist der übliche Ablauf. Einzelne Tage können anders laufen.',
+        eintraege: [
+          { ab: '07:45', zeit: '7:45', text: 'Wecken' },
+          { ab: '08:15', zeit: '8:15', text: 'Tageseinstieg und Frühstück' },
+          { ab: '09:30', zeit: 'Vormittag', text: 'Laufspiele, Workshops oder ein Stadtausflug' },
+          { ab: '12:30', zeit: '12:30', text: 'Warmes Mittagessen, danach öffnet der Lagershop' },
+          { ab: '13:30', zeit: 'Mittags', text: 'Pause, Zelt aufräumen, duschen' },
+          { ab: '15:00', zeit: '15:00', text: 'Geländespiele, Schwimmen oder Wasserschlacht' },
+          { ab: '18:30', zeit: '18:30', text: 'Abendessen' },
+          { ab: '20:00', zeit: 'Abends', text: 'Spielshow, Lagerfeuer oder Nachtwanderung' },
+          { ab: '22:00', zeit: '22:00', text: 'Murmelrunde im Zelt, dann schlafen' },
+        ],
+      },
+      {
+        blockType: 'lbKarten',
+        titel: 'In Kontakt bleiben',
+        farbe: 'blatt',
+        spalten: 'zwei',
+        karten: [
+          {
+            symbol: 'gespraech',
+            titel: 'Ihr Kind ruft an',
+            text: 'In den Workshop-Zeiten kann es sich bei Ihnen melden. Bitte rufen Sie selbst nur im Notfall an.',
+          },
+          {
+            symbol: 'brief',
+            ton: 'gelb',
+            titel: 'Sie schreiben',
+            text: 'Post kommt gut an. [Hier finden Sie Ideen für eine Karte.](/erstes-mal#postkarte)',
+          },
+          {
+            symbol: 'uhr',
+            titel: 'Keine Nachricht?',
+            text: 'Das ist meist ein gutes Zeichen. Wird Ihr Kind krank, melden wir uns umgehend.',
+          },
+          {
+            symbol: 'besuch',
+            ton: 'gruen',
+            titel: 'Besuch',
+            text: 'Tagsüber bitte lieber nicht. Nachts als Bannerdieb sind Sie herzlich willkommen.',
+          },
+        ],
+      },
+      {
+        blockType: 'lbZweispaltig',
+        titel: 'Wieder zu Hause',
+        text: `Am Sonntag, 15. August, kommen wir am Pfarrheim in Syke an. ${offen('Die Uhrzeit folgt.')} Fundsachen verteilen wir direkt dort, bevor Sie Ihr Kind abholen.`,
+        farbe: 'dunkel',
+        bild: b['g-pfarrheim'],
+      },
+      weiter(ids, 'erstes-mal', 'fragen'),
+    ],
+    meta: {
+      title: 'Während des Lagers',
+      description: 'Notfallnummer, Tagesablauf, Anrufe, Post und Rückkehr: alles, was Eltern während des Zeltlagers Syke brauchen.',
+    },
+  },
+  {
+    title: 'Fragen und Kontakt',
+    slug: 'fragen',
+    _status: 'published',
+    vorschau: { text: 'Alle Antworten, mit Suche', bild: b['g-kueche'] },
+    layout: [
+      {
+        blockType: 'lbSeitenkopf',
+        schild: 'Gut zu wissen',
+        titel: 'Fragen von Eltern',
+        text: 'Suchen Sie nach einem Wort oder stöbern Sie durch die Themen.',
+        bild: b['g-kueche'],
+      },
+      { blockType: 'lbFaq', fragen },
+      {
+        blockType: 'lbZweispaltig',
+        anker: 'kontakt',
+        titel: 'Ihre Frage fehlt?',
+        text: 'Schreiben Sie uns. Die Lagerleitung antwortet Ihnen gern.',
+        farbe: 'gruen',
+        kontakt: true,
+      },
+    ],
+    meta: {
+      title: 'Fragen von Eltern und Kontakt',
+      description: 'Antworten auf die häufigsten Fragen zum Zeltlager Syke: Heimweh, Betreuung, Handy, Kosten, Anmeldung, Essen und mehr.',
+    },
+  },
+]
 
 export const impressumPage = {
   title: 'Impressum und Datenschutz',
   slug: 'impressum-datenschutz',
   _status: 'published' as const,
   layout: [
+    { blockType: 'lbSeitenkopf', schild: 'Rechtliches', titel: 'Impressum und Datenschutz' },
     {
       blockType: 'lbText',
       anker: 'impressum',
-      handschrift: 'Rechtliches',
       titel: 'Impressum',
       inhalt: richText(
         { h3: 'Angaben gemäß § 5 DDG' },
@@ -622,12 +972,10 @@ export const impressumPage = {
         { h3: 'Fotos' },
         'Fotos aus dem Lager veröffentlichen wir nur mit Einverständnis der Sorgeberechtigten. Wenn Sie möchten, dass ein Foto entfernt wird, genügt eine kurze E-Mail.',
       ),
-      hintergrund: 'weiss',
     },
     {
       blockType: 'lbText',
       anker: 'datenschutz',
-      handschrift: 'Kurz und ehrlich',
       titel: 'Datenschutz',
       inhalt: richText(
         'Wir sammeln auf dieser Website so wenig Daten wie möglich: kein Tracking, keine Werbung, keine Analyse-Tools und keine Cookies für Besucherinnen und Besucher. Als Einrichtung der katholischen Kirche gilt für uns das Gesetz über den Kirchlichen Datenschutz (KDG) statt der DSGVO. Es schützt Ihre Daten auf vergleichbarem Niveau.',
@@ -642,7 +990,7 @@ export const impressumPage = {
         { h3: '4. Schriften und externe Inhalte' },
         'Die Schriftarten liegen auf unserem eigenen Server. Beim Besuch der Seite werden keine Daten an Google Fonts oder andere Drittanbieter übertragen.',
         { h3: '5. Speicher im Browser' },
-        'Die Packliste merkt sich abgehakte Einträge im lokalen Speicher Ihres Browsers (localStorage). Diese Daten verlassen Ihr Gerät nicht und lassen sich jederzeit über die Browsereinstellungen löschen. Nur das Lager-Team erhält beim Einloggen in den Verwaltungsbereich ein technisch notwendiges Anmelde-Cookie.',
+        'Die Packliste merkt sich Ihre Haken und eigenen Einträge, die Postkarte Ihren Text. Beides liegt nur im lokalen Speicher Ihres Browsers (localStorage). Diese Daten verlassen Ihr Gerät nicht und lassen sich jederzeit über die Browsereinstellungen löschen. Nur das Lager-Team erhält beim Einloggen in den Verwaltungsbereich ein technisch notwendiges Anmelde-Cookie.',
         { h3: '6. Anmeldung zum Zeltlager' },
         'Die Anmeldung läuft über ein Formular von Google Forms (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland). Wenn Sie den Anmelde-Link öffnen, gelten zusätzlich die Datenschutzbestimmungen von Google. Wir nutzen die Angaben ausschließlich, um das Zeltlager zu organisieren und Ihr Kind sicher zu betreuen. Gesundheitsangaben aus dem Gesundheitsbogen behandeln wir vertraulich und geben sie nur an die Betreuerinnen und Betreuer weiter, die sie im Lager brauchen. Nach dem Lager löschen wir die Anmeldedaten ==spätestens nach … Monaten==, soweit keine gesetzliche Aufbewahrungspflicht besteht.',
         { h3: '7. Kontakt per E-Mail' },
@@ -652,7 +1000,6 @@ export const impressumPage = {
         'Außerdem können Sie sich bei der zuständigen kirchlichen Datenschutzaufsicht beschweren: Katholische Datenschutzaufsicht Nord, ==Unser Lieben Frauen Kirchhof 20, 28195 Bremen==, kdsa-nord.de.',
         'Stand: ==Dezember 2026==',
       ),
-      hintergrund: 'mist',
     },
   ] as Layout,
   meta: {

@@ -1,13 +1,15 @@
-version: '3'
-
+# Lokale Datenbank für die Entwicklung: docker compose up -d
 services:
   postgres:
-    image: postgres
+    image: postgres:17-alpine
     ports:
-      - '54320:5432'
+      - '127.0.0.1:54320:5432'
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_DB: your-database-name # THIS MUST MATCH YOUR DB NAME IN .env
+      POSTGRES_DB: zeltlager
       POSTGRES_HOST_AUTH_METHOD: trust
-    env_file:
-      - .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

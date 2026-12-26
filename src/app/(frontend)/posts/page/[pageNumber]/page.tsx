@@ -35,11 +35,11 @@ export default async function Page({ params: paramsPromise }: Args) {
   if (posts.docs.length === 0) notFound()
 
   return (
-    <section className="band subhead">
+    <section className="teil rand hell">
       <PageClient />
-      <div className="wrap">
-        <h1 className="hd">
-          Neuigkeiten. <span>Aus dem Lager.</span>
+      <div>
+        <h1>
+          Neuigkeiten aus dem Lager
         </h1>
         <NewsGrid posts={posts.docs} />
         <NewsPagination page={posts.page || sanitizedPageNumber} totalPages={posts.totalPages} />

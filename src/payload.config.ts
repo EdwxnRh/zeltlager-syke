@@ -69,6 +69,8 @@ export default buildConfig({
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
   db: vercelPostgresAdapter({
+    // Das Schema ändert sich nur über Migrationen (pnpm payload migrate:create), lokal wie online.
+    push: false,
     pool: {
       connectionString: process.env.POSTGRES_URL || '',
     },
