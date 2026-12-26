@@ -7,7 +7,7 @@ import RichText from '@/components/RichText'
 import { faqJsonLd, faqListe, lexicalText } from '@/components/Lagerbuch/facts'
 import { JsonLd } from '@/components/Lagerbuch/SiteJsonLd'
 import { norm } from '@/components/Lagerbuch/suche'
-import { Teil } from '@/components/Lagerbuch/Teile'
+import { mitEckdaten, Teil } from '@/components/Lagerbuch/Teile'
 import { FaqSuche } from './Faq.client'
 
 export const LbFaq: React.FC<LbFaqBlock> = async ({ fragen }) => {
@@ -20,6 +20,7 @@ export const LbFaq: React.FC<LbFaqBlock> = async ({ fragen }) => {
     select: { title: true, slug: true, vorschau: true },
     where: { 'vorschau.suchworte': { exists: true } },
   })
+  const docs = await mitEckdaten(seiten.docs)
   return (
     <Teil className="knapp" farbe="blatt">
       <JsonLd data={faqJsonLd(faqListe(fragen))} />
@@ -30,7 +31,7 @@ export const LbFaq: React.FC<LbFaqBlock> = async ({ fragen }) => {
           text: norm(`${f.frage} ${lexicalText(f.antwort)} ${f.suchworte || ''}`),
           antwort: <RichText data={f.antwort} enableGutter={false} enableProse={false} />,
         }))}
-        seiten={seiten.docs
+        seiten={docs
           .filter((s) => s.vorschau?.suchworte)
           .map((s) => ({ titel: s.title, href: `/${s.slug}`, text: norm(`${s.title} ${s.vorschau?.suchworte}`) }))}
       />

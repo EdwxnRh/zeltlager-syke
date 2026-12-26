@@ -73,10 +73,9 @@ export const seed = async ({
       ).id
   }
 
-  const slugs = ['home', ...unterseiten(b, {}).map((s) => s.slug)]
   await payload.delete({
     collection: 'pages',
-    where: { slug: { in: [...templatePageSlugs, ...slugs] } },
+    where: { slug: { in: templatePageSlugs } },
     req,
     context,
   })
@@ -93,29 +92,35 @@ export const seed = async ({
     context,
   })
 
-  await payload.updateGlobal({ slug: 'lager', data: lagerData, req, context })
+  // Schon gepflegte Zeltlager-Infos bleiben, nur leere Felder werden ergänzt
+  const lager = await payload.findGlobal({ slug: 'lager', depth: 0, req })
+  const gepflegt = lager.updatedAt
+    ? Object.fromEntries(Object.entries(lager).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length)))
+    : {}
+  await payload.updateGlobal({ slug: 'lager', data: { ...lagerData, ...gepflegt }, req, context })
   await payload.updateGlobal({ slug: 'header', data: headerData, req, context })
   await payload.updateGlobal({ slug: 'footer', data: footerData(b), req, context })
 
-  await payload.create({
+  // Vorhandene Seiten aktualisieren statt löschen: So bleibt auch nach einem Abbruch jede Seite erreichbar
+  const { docs: vorhanden } = await payload.find({
     collection: 'pages',
-    data: { ...startseite(b), layout: benannt(startseite(b).layout) },
+    depth: 0,
+    pagination: false,
+    select: { slug: true },
     req,
-    context,
   })
+  const ids: SeitenIds = Object.fromEntries(vorhanden.map((p) => [p.slug, p.id]))
+  const speichern = async (seite: ReturnType<typeof startseite>) => {
+    const data = { ...seite, layout: benannt(seite.layout) }
+    ids[seite.slug] = ids[seite.slug]
+      ? (await payload.update({ collection: 'pages', id: ids[seite.slug], data, req, context })).id
+      : (await payload.create({ collection: 'pages', data, req, context })).id
+  }
 
-  // Die Unterseiten verweisen aufeinander: erst anlegen, dann die Verweise eintragen
-  const ids: SeitenIds = {}
-  for (const data of unterseiten(b, {}))
-    ids[data.slug] = (await payload.create({ collection: 'pages', data, req, context })).id
-  for (const { slug, layout } of unterseiten(b, ids))
-    await payload.update({
-      collection: 'pages',
-      id: ids[slug],
-      data: { layout: benannt(layout) },
-      req,
-      context,
-    })
+  await speichern(startseite(b))
+  // Die Unterseiten verweisen aufeinander: fehlende erst anlegen, dann alle mit Verweisen speichern
+  for (const seite of unterseiten(b, {})) if (!ids[seite.slug]) await speichern(seite)
+  for (const seite of unterseiten(b, ids)) await speichern(seite)
 
   const { totalDocs } = await payload.count({
     collection: 'pages',

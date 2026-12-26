@@ -1,5 +1,6 @@
 import type { Lager, LbFaqBlock } from '@/payload-types'
 import { plain } from './Marked'
+import { fuelle, werte } from './werte'
 
 /**
  * Fakten für Suchmaschinen und KI-Assistenten (JSON-LD und /llms.txt).
@@ -116,7 +117,7 @@ export const jsonLd = (url: string, lager: Lager, description: string, title: st
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       location: {
         '@type': 'Place',
-        name: 'Abfahrt am Pfarrheim St. Paulus Syke, Zeltplatz wird noch bekannt gegeben',
+        name: `Abfahrt am Pfarrheim St. Paulus Syke, Zeltplatz ${lager.zeltplatz || 'wird noch bekannt gegeben'}`,
         address,
       },
       image: [`${base}/og.jpg`],
@@ -140,9 +141,6 @@ export const jsonLd = (url: string, lager: Lager, description: string, title: st
   return { '@context': 'https://schema.org', '@graph': graph }
 }
 
-const dateFmt = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })
-const dayOnly = new Intl.DateTimeFormat('de-DE', { day: 'numeric', timeZone: 'Europe/Berlin' })
-
 /** Kurzinfos als Markdown für KI-Assistenten (https://llmstxt.org). */
 export const llmsTxt = (
   url: string,
@@ -158,12 +156,7 @@ export const llmsTxt = (
     '',
   ]
   const facts2: string[] = []
-  if (lager.beginn) {
-    const a = new Date(lager.beginn)
-    const b = new Date(lager.ende || lager.beginn)
-    const tage = Math.round((b.getTime() - a.getTime()) / 86400000) + 1
-    facts2.push(`- Termin: ${dayOnly.format(a)}. bis ${dateFmt.format(b)} (${tage} Tage)`)
-  }
+  if (lager.beginn) facts2.push(fuelle('- Termin: {zeitraum} {jahr} ({tage} Tage)', werte(lager)))
   if (lager.alter) facts2.push(`- Alter: ${clean(lager.alter)}`)
   facts2.push(`- Teilnehmerbeitrag${lager.anmeldeLink ? '' : ' (noch nicht bestätigt)'}: ${preisliste(lager).map((p) => `${p.wert} € ${p.label}`).join(', ')}`)
   facts2.push(lager.anmeldeLink ? `- Anmeldeformular: ${lager.anmeldeLink}` : '- Anmeldung: noch nicht offen, Interessierte schreiben eine E-Mail')

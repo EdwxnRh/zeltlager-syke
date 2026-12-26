@@ -31,11 +31,7 @@ export const SeedButton: React.FC = () => {
         toast.info('Wird gerade eingespielt …')
         return
       }
-      if (error) {
-        toast.error(`Fehler. Bitte Seite neu laden und erneut versuchen.`)
-        return
-      }
-
+      setError(null)
       setLoading(true)
 
       try {
@@ -48,10 +44,12 @@ export const SeedButton: React.FC = () => {
                     resolve(true)
                     setSeeded(true)
                   } else {
+                    setError('abgebrochen, bitte noch einmal drücken')
                     reject('Beim Einspielen ist ein Fehler aufgetreten.')
                   }
                 })
                 .catch((error) => {
+                  setError('abgebrochen, bitte noch einmal drücken')
                   reject(error)
                 })
                 .finally(() => setLoading(false))
@@ -70,13 +68,13 @@ export const SeedButton: React.FC = () => {
         setError(error)
       }
     },
-    [loading, seeded, error],
+    [loading, seeded],
   )
 
   let message = ''
   if (loading) message = ' (läuft …)'
   if (seeded) message = ' (fertig!)'
-  if (error) message = ` (error: ${error})`
+  if (error) message = ` (${error})`
 
   return (
     <Fragment>

@@ -38,7 +38,7 @@ export const symbolField = (): SelectField => ({
 })
 
 export const markHint =
-  'Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.'
+  'Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.'
 
 export const text = (name: string, label: string, extra: Partial<TextField> = {}): TextField =>
   ({ name, label, type: 'text', ...extra }) as TextField

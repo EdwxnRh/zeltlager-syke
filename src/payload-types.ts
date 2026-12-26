@@ -411,14 +411,14 @@ export interface LbKartenBlock {
         titel: string;
         ton?: ('weiss' | 'gelb' | 'gruen') | null;
         /**
-         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
          */
         text?: string | null;
         id?: string | null;
       }[]
     | null;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   fussnote?: string | null;
   id?: string | null;
@@ -440,18 +440,18 @@ export interface LbZweispaltigBlock {
   schild?: string | null;
   titel: string;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   farbe?: ('hell' | 'blatt' | 'gruen' | 'dunkel') | null;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   textRechts?: string | null;
   fragen?:
     | {
         /**
-         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
          */
         text: string;
         id?: string | null;
@@ -531,14 +531,14 @@ export interface LbAufklappenBlock {
   schild?: string | null;
   titel: string;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   fragen?:
     | {
         frage: string;
         /**
-         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
          */
         antwort: string;
         id?: string | null;
@@ -577,12 +577,12 @@ export interface LbTermineBlock {
   schild?: string | null;
   titel: string;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   darstellung?: ('liste' | 'uebersicht') | null;
   /**
-   * In zeitlicher Reihenfolge. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * In zeitlicher Reihenfolge. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   termine?:
     | {
@@ -591,7 +591,7 @@ export interface LbTermineBlock {
          */
         datum?: string | null;
         /**
-         * z. B. „Folgt“ oder „6. und 15. August“
+         * z. B. „Folgt“ oder ein Platzhalter aus den Zeltlager-Infos wie {anmeldeschluss}
          */
         ohneDatum?: string | null;
         titel: string;
@@ -628,7 +628,7 @@ export interface LbBeitragBlock {
   schild?: string | null;
   titel: string;
   /**
-   * Die Preise stehen in den Zeltlager-Infos. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Die Preise stehen in den Zeltlager-Infos. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   id?: string | null;
@@ -642,7 +642,7 @@ export interface LbBeitragBlock {
 export interface LbKontoBlock {
   titel: string;
   /**
-   * Die IBAN steht in den Zeltlager-Infos. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Die IBAN steht in den Zeltlager-Infos. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   id?: string | null;
@@ -666,7 +666,7 @@ export interface LbTagesablaufBlock {
         kurz?: string | null;
         titel: string;
         /**
-         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
          */
         text?: string | null;
         bild?: (number | null) | Media;
@@ -685,7 +685,7 @@ export interface LbTagesablaufBlock {
  */
 export interface LbLiveBlock {
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   hinweis?: string | null;
   eintraege?:
@@ -712,7 +712,7 @@ export interface LbLiveBlock {
  */
 export interface LbPacklisteBlock {
   /**
-   * Zum Abhaken. Die Haken bleiben nur auf dem Gerät der Familie gespeichert. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Zum Abhaken. Die Haken bleiben nur auf dem Gerät der Familie gespeichert. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   kategorien?:
     | {
@@ -746,7 +746,7 @@ export interface LbPostkarteBlock {
   schild?: string | null;
   titel: string;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   /**
@@ -759,7 +759,7 @@ export interface LbPostkarteBlock {
       }[]
     | null;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   hinweis?: string | null;
   id?: string | null;
@@ -776,6 +776,9 @@ export interface LbLeuteBlock {
    */
   schild?: string | null;
   titel: string;
+  /**
+   * Leer lassen, um die Lagerleitung aus den Zeltlager-Infos zu zeigen.
+   */
   leute?:
     | {
         name: string;
@@ -837,7 +840,7 @@ export interface LbDownloadsBlock {
   anker?: string | null;
   titel: string;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   farbe?: ('hell' | 'blatt' | 'gruen' | 'dunkel') | null;
@@ -947,7 +950,7 @@ export interface LbSchnellwahlBlock {
 export interface LbRundbilderBlock {
   titel: string;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   bilder?: (number | Media)[] | null;
@@ -1002,7 +1005,7 @@ export interface LbVertrauenBlock {
     | {
         titel: string;
         /**
-         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
          */
         text?: string | null;
         id?: string | null;
@@ -1035,7 +1038,7 @@ export interface LbPlanBlock {
   schild?: string | null;
   titel: string;
   /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   text?: string | null;
   bild?: (number | null) | Media;
@@ -2863,34 +2866,116 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Die Eckdaten des nächsten Zeltlagers. Diese Angaben erscheinen an mehreren Stellen der Website und müssen nur hier geändert werden.
+ * Die Eckdaten des nächsten Zeltlagers. Diese Angaben müssen nur hier geändert werden. In allen Texten der Seiten, im Menü und in der Fußzeile lassen sie sich als Platzhalter in geschweiften Klammern einsetzen, z. B. {zeitraum}. Welche es gibt, steht unter den Feldern. Leere Angaben erscheinen gelb als „folgt“.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "lager".
  */
 export interface Lager {
   id: number;
+  /**
+   * {jahr}, {vorjahr}
+   */
   jahr: number;
+  /**
+   * {beginn}, {beginn_wochentag}, {monat}
+   */
   beginn: string;
+  /**
+   * {ende}, {ende_wochentag}. Beides zusammen: {zeitraum}, {beginn_und_ende}, {tage}
+   */
   ende: string;
+  /**
+   * {alter} ergibt „8 bis 14“
+   */
   alter?: string | null;
+  /**
+   * {email}
+   */
   email: string;
+  /**
+   * {notfallnummer}, zum Antippen {notfall_link}
+   */
   notfallnummer?: string | null;
   /**
-   * Adresse des Online-Anmeldeformulars. Leer lassen, solange die Anmeldung noch nicht offen ist: Dann öffnen die großen Buttons eine E-Mail an die Leitung.
+   * {leitung} ergibt alle Namen hintereinander. Der Abschnitt „Ansprechpartner“ zeigt diese Personen mit Foto.
+   */
+  leitung?:
+    | {
+        name: string;
+        /**
+         * Ohne Foto erscheinen die Initialen.
+         */
+        foto?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * {team}, z. B. „Rund 14“
+   */
+  team?: string | null;
+  /**
+   * {finanzhilfe}
+   */
+  finanzhilfe?: string | null;
+  /**
+   * {zeltplatz}, z. B. „Langwege bei Dinklage“
+   */
+  zeltplatz?: string | null;
+  /**
+   * {zeltplatz_vorjahr}
+   */
+  zeltplatzVorjahr?: string | null;
+  /**
+   * {postadresse}
+   */
+  postadresse?: string | null;
+  /**
+   * {abfahrtszeit}, z. B. „10 Uhr“
+   */
+  abfahrtszeit?: string | null;
+  /**
+   * {rueckkehrzeit}
+   */
+  rueckkehrzeit?: string | null;
+  /**
+   * {anmeldestart}
+   */
+  anmeldestart?: string | null;
+  /**
+   * {anmeldeschluss}
+   */
+  anmeldeschluss?: string | null;
+  /**
+   * {absagefrist} ergibt das Datum
+   */
+  absageTage?: number | null;
+  /**
+   * Adresse des Online-Anmeldeformulars. Leer lassen, solange die Anmeldung noch nicht offen ist: Dann öffnen die großen Buttons eine E-Mail an die Leitung. {anmeldestatus} ergibt „Offen“ oder „Noch nicht offen“.
    */
   anmeldeLink?: string | null;
   knopfVorher?: string | null;
   knopfOffen?: string | null;
   /**
-   * Optionaler kurzer Hinweis über der Seite. Leer lassen, um die Leiste auszublenden. Während des Lagers erscheint dort von selbst der Link zur Notfallnummer. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   * Optionaler kurzer Hinweis über der Seite. Leer lassen, um die Leiste auszublenden. Während des Lagers erscheint dort von selbst der Link zur Notfallnummer. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
    */
   hinweisleiste?: string | null;
+  /**
+   * {preis}, {preis_zweites}, {preis_weitere}
+   */
   preise: {
     erstes: number;
     zweites: number;
     weitere: number;
   };
+  /**
+   * {beitragshinweis}. Leer lassen, sobald der Beitrag feststeht.
+   */
+  beitragshinweis?: string | null;
+  /**
+   * {lagershop_preis}
+   */
+  lagershopPreis?: string | null;
   konto?: {
     iban?: string | null;
     verwendungszweck?: string | null;
@@ -2972,6 +3057,23 @@ export interface LagerSelect<T extends boolean = true> {
   alter?: T;
   email?: T;
   notfallnummer?: T;
+  leitung?:
+    | T
+    | {
+        name?: T;
+        foto?: T;
+        id?: T;
+      };
+  team?: T;
+  finanzhilfe?: T;
+  zeltplatz?: T;
+  zeltplatzVorjahr?: T;
+  postadresse?: T;
+  abfahrtszeit?: T;
+  rueckkehrzeit?: T;
+  anmeldestart?: T;
+  anmeldeschluss?: T;
+  absageTage?: T;
   anmeldeLink?: T;
   knopfVorher?: T;
   knopfOffen?: T;
@@ -2983,6 +3085,8 @@ export interface LagerSelect<T extends boolean = true> {
         zweites?: T;
         weitere?: T;
       };
+  beitragshinweis?: T;
+  lagershopPreis?: T;
   konto?:
     | T
     | {

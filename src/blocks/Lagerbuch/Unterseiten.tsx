@@ -118,14 +118,14 @@ const initialen = (name: string) =>
     .toUpperCase()
 
 export const LbLeute: React.FC<LbLeuteBlock> = async ({ schild, titel, leute, text }) => {
-  const { email } = await getLager()
+  const { email, leitung } = await getLager()
   return (
     <Teil className="mitte">
       <Schild text={schild} ton="g" />
       <br />
       <h2>{titel}</h2>
       <ul className="leute">
-        {leute?.map((l) => (
+        {(leute?.length ? leute : leitung)?.map((l) => (
           <li key={l.id}>
             <span aria-hidden="true">{l.foto ? <Bild bild={l.foto} deko sizes="170px" /> : initialen(l.name)}</span>
             {l.name}
