@@ -4,6 +4,8 @@ import { anmeldeLink, resolveHref, telHref } from '@/components/Lagerbuch/links'
 import { plain } from '@/components/Lagerbuch/Marked'
 import { norm, passt, woerter } from '@/components/Lagerbuch/suche'
 import { aktuellerPunkt, lagerLaeuft, tageBis } from '@/components/Lagerbuch/zeit'
+import { fuelle, werte } from '@/components/Lagerbuch/werte'
+import { lagerData, startseite, unterseiten } from '@/endpoints/seed/lagerbuch-content'
 import type { Lager } from '@/payload-types'
 
 describe('Zeit', () => {
@@ -39,4 +41,30 @@ it('Links und Auszeichnungen', () => {
   const lager = { jahr: 2027, email: 'a@b.de' } as Lager
   expect(anmeldeLink(lager).href).toMatch(/^mailto:a@b\.de/)
   expect(anmeldeLink({ ...lager, anmeldeLink: 'https://x.de' }).label).toBe('Kind anmelden')
+})
+
+describe('Platzhalter aus den Zeltlager-Infos', () => {
+  const lager = lagerData as Lager
+  const w = werte(lager)
+
+  it('setzt Eckdaten ein, auch großgeschrieben und in verschachtelten Inhalten', () => {
+    expect(fuelle({ a: ['{Tage} Tage für Kinder von {alter}. Vom {zeitraum} {jahr}.'], n: 1 }, w)).toEqual({
+      a: ['Zehn Tage für Kinder von 8 bis 14. Vom 6. bis 15. August 2027.'],
+      n: 1,
+    })
+    expect(fuelle('{beginn_und_ende}, {ende_wochentag}, bis {absagefrist}', w)).toBe('6. und 15. August, Sonntag, bis 23. Juli')
+    expect(fuelle('{zeltplatz} {unbekannt}', w)).toBe('==folgt== {unbekannt}')
+    expect(fuelle('Alles drin.\n\n{beitragshinweis}', werte({ ...lager, beitragshinweis: '' }))).toBe('Alles drin.')
+  })
+
+  it('nennt beide Monate, wenn das Lager über den Monatswechsel geht', () => {
+    const l = { ...lager, beginn: '2028-07-28T10:00:00.000Z', ende: '2028-08-06T10:00:00.000Z' }
+    expect(werte(l).zeitraum).toBe('28. Juli bis 6. August')
+  })
+
+  it('Startinhalte enthalten nur bekannte Platzhalter und keine festen Eckdaten', () => {
+    const roh = JSON.stringify([startseite({}), unterseiten({}, {})])
+    expect(roh).not.toMatch(/202[0-9]|August|Juli|130 €|Rund 14|8 bis 14/)
+    expect(JSON.stringify(fuelle([startseite({}), unterseiten({}, {})], w))).not.toMatch(/\{[A-Za-z_]+\}/)
+  })
 })

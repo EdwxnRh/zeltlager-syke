@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import type { Media, Page, Post, Config } from '../payload-types'
 
+import { plain } from '@/components/Lagerbuch/Marked'
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
 
@@ -30,14 +31,15 @@ export const generateMeta = async (args: {
   const ogImage = getImageURL(doc?.meta?.image)
 
   // „Zeltlager Syke“ nur anhängen, wenn es nicht schon im Titel steht.
-  const raw = doc?.meta?.title || doc?.title || ''
+  const raw = plain(doc?.meta?.title || doc?.title)
+  const description = plain(doc?.meta?.description)
   const title = !raw ? 'Zeltlager Syke' : /zeltlager syke/i.test(raw) ? raw : `${raw} | Zeltlager Syke`
 
   return {
     alternates: { canonical: path },
-    description: doc?.meta?.description,
+    description,
     openGraph: mergeOpenGraph({
-      description: doc?.meta?.description || '',
+      description,
       images: ogImage
         ? [
             ogImage.endsWith('/og.jpg')

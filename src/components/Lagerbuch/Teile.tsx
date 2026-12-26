@@ -7,8 +7,15 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import { anmeldeLink, linkProps } from './links'
 import { Marked } from './Marked'
+import { fuelle, werte } from './werte'
 
-export const getLager = (): Promise<Lager> => getCachedGlobal('lager', 0)()
+export const getLager = async (): Promise<Lager> => {
+  const lager = await getCachedGlobal('lager', 1)()
+  return fuelle(lager, werte(lager))
+}
+
+/** Setzt die Eckdaten aus den Zeltlager-Infos in Texte aus dem Admin ein. */
+export const mitEckdaten = async <T,>(inhalt: T): Promise<T> => fuelle(inhalt, werte(await getLager()))
 
 /** Bild aus den Medien. Der Ausschnitt folgt dem Fokuspunkt, den das Team im Admin setzt. */
 export const Bild: React.FC<{

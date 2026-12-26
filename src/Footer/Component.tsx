@@ -3,10 +3,10 @@ import Link from 'next/link'
 import React from 'react'
 
 import { linkProps } from '@/components/Lagerbuch/links'
-import { Absatz, AnmeldeKnopf, Bild, getLager } from '@/components/Lagerbuch/Teile'
+import { Absatz, AnmeldeKnopf, Bild, getLager, mitEckdaten } from '@/components/Lagerbuch/Teile'
 
 export async function Footer() {
-  const [footer, lager] = await Promise.all([getCachedGlobal('footer', 1)(), getLager()])
+  const [footer, lager] = await Promise.all([getCachedGlobal('footer', 1)().then(mitEckdaten), getLager()])
 
   return (
     <>

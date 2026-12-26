@@ -3,6 +3,7 @@
  * zeltlager-syke.de. Werden beim Klick auf „Inhalte einspielen“ im Admin in
  * die Datenbank geschrieben und danach nur noch im Admin gepflegt.
  *
+ * Eckdaten stehen als Platzhalter wie {zeitraum} in den Texten, siehe components/Lagerbuch/werte.ts.
  * Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (noch offen).
  */
 import type { Footer, Header, Lager, Page } from '@/payload-types'
@@ -68,6 +69,14 @@ export const lagerData: Omit<Lager, 'id' | 'createdAt' | 'updatedAt'> = {
   alter: '8 bis 14 Jahre',
   email: EMAIL,
   notfallnummer: '0176 55055907',
+  leitung: [{ name: 'Alia Bormann' }, { name: 'Lena Demske' }, { name: 'Edwin Rheindt' }],
+  team: 'Rund 14',
+  finanzhilfe: 'Jutta Sievers',
+  zeltplatzVorjahr: 'Langwege bei Dinklage',
+  anmeldeschluss: '2027-07-06T10:00:00.000Z',
+  absageTage: 14,
+  beitragshinweis: '==Stand 2026, vorläufig==',
+  lagershopPreis: '1 €',
   anmeldeLink: '',
   knopfVorher: 'Bescheid bekommen',
   knopfOffen: 'Kind anmelden',
@@ -101,7 +110,7 @@ export const headerData: Omit<Header, 'id' | 'createdAt' | 'updatedAt'> = {
         { label: 'Packliste', url: '/packliste' },
       ],
     },
-    { titel: 'Im August', links: [{ label: 'Während des Lagers', url: '/waehrend-des-lagers' }] },
+    { titel: 'Im {monat}', links: [{ label: 'Während des Lagers', url: '/waehrend-des-lagers' }] },
     { titel: 'Alles andere', links: [{ label: 'Fragen und Kontakt', url: '/fragen' }] },
   ],
   leisteText: 'Fragen',
@@ -115,7 +124,7 @@ export type SeitenIds = Record<string, number>
 
 export const footerData = (b: Bilder): Omit<Footer, 'id' | 'createdAt' | 'updatedAt'> => ({
   titel: 'Bis zum Sommer!',
-  beschreibung: 'Alia Bormann, Lena Demske und Edwin Rheindt leiten das Lager.',
+  beschreibung: '{leitung} leiten das Lager.',
   anschrift: 'Kath. Kirche Sankt Paulus\nAuf den Wührden 15\n28857 Syke',
   links: [
     ...(headerData.navItems || []),
@@ -177,18 +186,18 @@ export const startseite = (b: Bilder): Seite => ({
     {
       blockType: 'lbHero',
       titel: 'Zeltlager Syke',
-      text: 'Zehn Tage draußen für Kinder von 8 bis 14. Vom 6. bis 15. August 2027.',
+      text: '{Tage} Tage draußen für Kinder von {alter}. Vom {zeitraum} {jahr}.',
       bild: b['g-zelte'],
-      kranzRechts: 'Zehn Tage draußen ✦ Seit mehr als zwanzig Sommern ✦ Ab Syke',
+      kranzRechts: '{Tage} Tage draußen ✦ Seit mehr als zwanzig Sommern ✦ Ab Syke',
       kranzLinks: 'Lagerfeuer und Murmelrunde ✦ Geländespiele und Wasserschlacht',
     },
     {
       blockType: 'lbEckdaten',
       eintraege: [
-        { bezeichnung: 'Beitrag', wert: '130 €', zusatz: 'Stand 2026' },
-        { bezeichnung: 'Team', wert: 'Rund 14', zusatz: 'Alle mit Juleica' },
-        { bezeichnung: 'Abfahrt', wert: 'Pfarrheim Syke', zusatz: 'Uhrzeit folgt' },
-        { bezeichnung: 'Anmeldung', wert: 'Noch nicht offen', zusatz: 'Wir geben Bescheid' },
+        { bezeichnung: 'Beitrag', wert: '{preis}', zusatz: '{beitragshinweis}' },
+        { bezeichnung: 'Team', wert: '{team}', zusatz: 'Alle mit Juleica' },
+        { bezeichnung: 'Abfahrt', wert: 'Pfarrheim Syke', zusatz: '{abfahrtszeit}' },
+        { bezeichnung: 'Anmeldung', wert: '{anmeldestatus}', zusatz: 'Start: {anmeldestart}' },
       ],
     },
     {
@@ -206,7 +215,7 @@ export const startseite = (b: Bilder): Seite => ({
     {
       blockType: 'lbRundbilder',
       titel: 'Freunde finden, Neues wagen, draußen sein',
-      text: 'Lagerfeuer, Geländespiele, Schwimmen und jedes Jahr etwas Neues. So sehen zehn Tage im August bei uns aus.',
+      text: 'Lagerfeuer, Geländespiele, Schwimmen und jedes Jahr etwas Neues. So sehen {tage} Tage im {monat} bei uns aus.',
       bilder: ['zelte', 'see', 'feuer', 'kiosk', 'kueche'].map((k) => b[k]).filter(Boolean),
       knopf: zu('Einen Tag miterleben', '/ein-tag'),
     },
@@ -229,11 +238,11 @@ export const startseite = (b: Bilder): Seite => ({
       schilder: [{ text: 'Juleica' }, { text: 'Sanitäter:innen' }, { text: 'Tag und Nacht da' }],
       punkte: [
         {
-          titel: 'Rund 14 ausgebildete Teamer:innen',
+          titel: '{team} ausgebildete Teamer:innen',
           text: 'Einwöchiger Kurs und zwei Fortbildungen, alle zwei Jahre aufgefrischt.',
         },
         { titel: 'Hilfe, wenn Ihr Kind krank wird', text: 'Wir informieren Sie umgehend und finden zusammen eine Lösung.' },
-        { titel: 'Notfallnummer während des Lagers', text: '[0176 55055907](tel:+4917655055907)' },
+        { titel: 'Notfallnummer während des Lagers', text: '{notfall_link}' },
       ],
       knopf: zu('Mehr zur Betreuung', '/betreuung'),
     },
@@ -257,7 +266,7 @@ export const startseite = (b: Bilder): Seite => ({
         { name: 'Zeltkreis', x: 59, y: 41, text: 'Hier schlafen die Kinder. Um 22 Uhr ist Murmelrunde.', bild: b['g-zelte'] },
         { name: 'Lagerküche', x: 27, y: 53, text: 'Frühstück, warmes Mittagessen und Abendessen.', bild: b['g-kueche'] },
         { name: 'Leitungszelt', x: 37, y: 69, text: 'Für alle Fragen, auch zu Medikamenten.', bild: b['g-leitung'] },
-        { name: 'Lagershop', x: 52, y: 65, text: 'Süßigkeiten für 1 €. Öffnet nach dem Mittagessen.', bild: b['g-kiosk'] },
+        { name: 'Lagershop', x: 52, y: 65, text: 'Süßigkeiten für {lagershop_preis}. Öffnet nach dem Mittagessen.', bild: b['g-kiosk'] },
         { name: 'Bühne', x: 77, y: 62, text: 'Für Spielshows am Abend.', bild: b['g-wiese'] },
         { name: 'Wasser', x: 84, y: 37, text: 'Schwimmen und Wasserschlacht.', bild: b['g-see'] },
         { name: 'Banner', x: 45, y: 35, text: 'Unsere Fahne. Nachts wollen Bannerdiebe sie klauen.', bild: b['g-banner'] },
@@ -270,9 +279,9 @@ export const startseite = (b: Bilder): Seite => ({
       titel: 'Diese Tage zählen',
       darstellung: 'uebersicht',
       termine: [
-        { titel: 'Anmeldeschluss, voraussichtlich', datum: '2027-07-06T10:00:00.000Z', text: 'Der Start folgt noch' },
-        { titel: 'Kostenfrei absagen', ohneDatum: 'bis 23. Juli' },
-        { titel: 'Abfahrt und Rückkehr', ohneDatum: '6. und 15. August', text: 'Uhrzeiten folgen' },
+        { titel: 'Anmeldeschluss, voraussichtlich', ohneDatum: '{anmeldeschluss}', text: 'Start: {anmeldestart}' },
+        { titel: 'Kostenfrei absagen', ohneDatum: 'bis {absagefrist}' },
+        { titel: 'Abfahrt und Rückkehr', ohneDatum: '{beginn_und_ende}', text: 'Pfarrheim Syke' },
       ],
       anmeldeKnopf: true,
       knopf: zu('Alles zur Anmeldung', '/anmeldung'),
@@ -292,9 +301,9 @@ export const startseite = (b: Bilder): Seite => ({
     },
   ],
   meta: {
-    title: 'Zeltlager Syke 2027 · Sommerfreizeit für Kinder von 8 bis 14',
+    title: 'Zeltlager Syke {jahr} · Sommerfreizeit für Kinder von {alter}',
     description:
-      'Zeltlager Syke 2027: zehn Tage Sommerfreizeit vom 6. bis 15. August für Kinder von 8 bis 14 Jahren. Natur, Abenteuer und Freundschaft mit erfahrenen Teamer:innen der St.-Paulus-Kirchengemeinde Syke.',
+      'Zeltlager Syke {jahr}: {tage} Tage Sommerfreizeit vom {zeitraum} für Kinder von {alter} Jahren. Natur, Abenteuer und Freundschaft mit erfahrenen Teamer:innen der St.-Paulus-Kirchengemeinde Syke.',
   },
 })
 
@@ -310,7 +319,7 @@ const fragen: Extract<Layout[number], { blockType: 'lbFaq' }>['fragen'] = [
   {
     frage: 'Wer betreut die Kinder?',
     thema: 'Betreuung und Gesundheit',
-    antwort: richText('Rund 14 ehrenamtliche Teamer:innen, rund um die Uhr. Alle haben die Juleica, die Jugendleiter-Card: ein einwöchiger Kurs und zwei Fortbildungen, aufgefrischt alle zwei Jahre.'),
+    antwort: richText('{team} ehrenamtliche Teamer:innen, rund um die Uhr. Alle haben die Juleica, die Jugendleiter-Card: ein einwöchiger Kurs und zwei Fortbildungen, aufgefrischt alle zwei Jahre.'),
     suchworte: 'aufsicht betreuer ausbildung schlüssel leitung juleica',
   },
   {
@@ -340,7 +349,7 @@ const fragen: Extract<Layout[number], { blockType: 'lbFaq' }>['fragen'] = [
   {
     frage: 'Darf ein eigenes Handy mit?',
     thema: 'Kontakt nach Hause',
-    antwort: richText('==Die Handyregel für 2027 ergänzen wir noch.=='),
+    antwort: richText('==Die Handyregel für {jahr} ergänzen wir noch.=='),
     suchworte: 'smartphone telefon regel',
   },
   {
@@ -352,25 +361,25 @@ const fragen: Extract<Layout[number], { blockType: 'lbFaq' }>['fragen'] = [
   {
     frage: 'Wann und wie melden wir unser Kind an?',
     thema: 'Geld und Anmeldung',
-    antwort: richText('Online über unser Formular. ==Der Start für 2027 steht noch nicht fest.== Wenn Sie uns kurz schreiben, geben wir Ihnen Bescheid. Die Plätze sind begrenzt.'),
+    antwort: richText('Online über unser Formular. Start für {jahr}: {anmeldestart}. Wenn Sie uns kurz schreiben, geben wir Ihnen Bescheid. Die Plätze sind begrenzt.'),
     suchworte: 'anmeldung formular buchen platz frist registrieren start',
   },
   {
     frage: 'Was ist im Beitrag enthalten?',
     thema: 'Geld und Anmeldung',
-    antwort: richText('Verpflegung, Betreuung rund um die Uhr, Programm und Ausflüge. Dazu kommt nur ein kleines Taschengeld für den Lagershop. Süßigkeiten kosten dort 1 €.'),
+    antwort: richText('Verpflegung, Betreuung rund um die Uhr, Programm und Ausflüge. Dazu kommt nur ein kleines Taschengeld für den Lagershop. Süßigkeiten kosten dort {lagershop_preis}.'),
     suchworte: 'kosten preis taschengeld geld beitrag',
   },
   {
     frage: 'Und wenn der Beitrag für uns zu hoch ist?',
     thema: 'Geld und Anmeldung',
-    antwort: richText('Geld soll kein Grund sein, zu Hause zu bleiben. Jutta Sievers hilft vertraulich weiter. Schreiben Sie uns einfach.'),
+    antwort: richText('Geld soll kein Grund sein, zu Hause zu bleiben. {finanzhilfe} hilft vertraulich weiter. Schreiben Sie uns einfach.'),
     suchworte: 'zuschuss unterstützung ermäßigung finanziell teuer',
   },
   {
     frage: 'Können wir wieder absagen?',
     thema: 'Geld und Anmeldung',
-    antwort: richText('Bis zwei Wochen vor Beginn kostenfrei, also bis zum 23. Juli 2027. In Einzelfällen erstatten wir den Beitrag auch danach noch.'),
+    antwort: richText('Bis zum {absagefrist} {jahr} kostenfrei. In Einzelfällen erstatten wir den Beitrag auch danach noch.'),
     suchworte: 'stornieren rücktritt abmelden',
   },
   {
@@ -388,7 +397,7 @@ const fragen: Extract<Layout[number], { blockType: 'lbFaq' }>['fragen'] = [
   {
     frage: 'Wo ist das Lager und wie kommen die Kinder hin?',
     thema: 'Alltag im Lager',
-    antwort: richText('Abfahrt und Rückkehr sind am Pfarrheim der St.-Paulus-Gemeinde in Syke. ==Zeltplatz und Uhrzeiten für 2027 folgen.== 2026 waren wir in Langwege bei Dinklage.'),
+    antwort: richText('Abfahrt und Rückkehr sind am Pfarrheim der St.-Paulus-Gemeinde in Syke. Abfahrt am {beginn}: {abfahrtszeit}. Rückkehr am {ende}: {rueckkehrzeit}. Zeltplatz {jahr}: {zeltplatz}. {vorjahr} waren wir in {zeltplatz_vorjahr}.'),
     suchworte: 'ort anreise abfahrt bus treffpunkt zeltplatz uhrzeit adresse wo',
   },
   {
@@ -451,7 +460,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
             titel: 'Mittag und Lagershop',
             text: 'Mittags wird warm gegessen, zum Beispiel Chili con Carne, Burger oder Curry. Danach öffnet der Lagershop, und es ist Zeit für Pause, Aufräumen und Dusche.',
             merkTitel: 'Taschengeld',
-            merkText: 'Süßigkeiten kosten 1 €. Ein kleiner Betrag in Münzen reicht.',
+            merkText: 'Süßigkeiten kosten {lagershop_preis}. Ein kleiner Betrag in Münzen reicht.',
             bild: b['g-kiosk'],
           },
           {
@@ -503,14 +512,13 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
         blockType: 'lbSeitenkopf',
         schild: 'Betreuung',
         titel: 'Wer für Ihr Kind da ist',
-        text: 'Rund 14 Teamer:innen, Tag und Nacht. Alle ausgebildet, alle ehrenamtlich dabei.',
+        text: '{team} Teamer:innen, Tag und Nacht. Alle ausgebildet, alle ehrenamtlich dabei.',
         bild: b['g-leitung'],
       },
       {
         blockType: 'lbLeute',
         schild: 'Lagerleitung',
         titel: 'Ihre Ansprechpartner',
-        leute: [{ name: 'Alia Bormann' }, { name: 'Lena Demske' }, { name: 'Edwin Rheindt' }],
         text: 'Schreiben Sie uns, bevor aus einer Frage eine Sorge wird.',
       },
       {
@@ -581,7 +589,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
     ],
     meta: {
       title: 'Betreuung und Sicherheit',
-      description: 'Rund 14 ehrenamtliche Teamer:innen mit Juleica betreuen die Kinder im Zeltlager Syke rund um die Uhr. So sorgen wir für Sicherheit.',
+      description: '{team} ehrenamtliche Teamer:innen mit Juleica betreuen die Kinder im Zeltlager Syke rund um die Uhr. So sorgen wir für Sicherheit.',
     },
   },
   {
@@ -634,7 +642,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
             symbol: 'rucksack',
             ton: 'gelb',
             titel: 'Vor der Abfahrt',
-            text: 'Packen Sie gemeinsam. Zeigen Sie auf dem Kalender, wie lange zehn Tage sind. Ein Kuscheltier oder Foto hilft vielen Kindern am Abend.',
+            text: 'Packen Sie gemeinsam. Zeigen Sie auf dem Kalender, wie lange {tage} Tage sind. Ein Kuscheltier oder Foto hilft vielen Kindern am Abend.',
           },
           {
             symbol: 'bus',
@@ -664,7 +672,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
           { text: 'Mit wem hast du heute gelacht?' },
           { text: 'Du machst das super.' },
         ],
-        hinweis: offen('Die Postadresse des Lagers folgt mit dem Zeltplatz.'),
+        hinweis: 'Postadresse des Lagers: {postadresse}',
       },
       weiter(ids, 'ein-tag', 'packliste'),
     ],
@@ -751,7 +759,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
           {
             symbol: 'gespraech',
             titel: 'Handy',
-            text: `Zu Hause anrufen geht auch ohne eigenes Gerät. ${offen('Die Handyregel für 2027 folgt.')}`,
+            text: `Zu Hause anrufen geht auch ohne eigenes Gerät. ${offen('Die Handyregel für {jahr} folgt.')}`,
           },
           {
             symbol: 'formular',
@@ -781,7 +789,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
       {
         blockType: 'lbSeitenkopf',
         schild: 'Anmeldung',
-        titel: 'Dabei sein im August',
+        titel: 'Dabei sein im {monat}',
         text: 'Hier stehen alle Termine, der Beitrag und was gilt, wenn doch etwas dazwischenkommt.',
         bild: b['g-pfarrheim'],
       },
@@ -794,11 +802,11 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
         anmeldeKnopf: true,
         termine: [
           { ohneDatum: 'Jetzt', titel: 'Auf die Liste setzen lassen', text: 'Eine kurze E-Mail an uns reicht', hervorheben: true },
-          { ohneDatum: 'Folgt', titel: 'Anmeldung öffnet', text: 'Die Plätze sind begrenzt' },
-          { datum: '2027-07-06T10:00:00.000Z', titel: 'Anmeldeschluss', text: 'Voraussichtlich' },
-          { datum: '2027-07-23T10:00:00.000Z', titel: 'Bis hier kostenfrei absagen' },
-          { datum: '2027-08-06T10:00:00.000Z', titel: 'Abfahrt, Freitag', text: 'Pfarrheim Syke, Uhrzeit folgt' },
-          { datum: '2027-08-15T10:00:00.000Z', titel: 'Rückkehr, Sonntag', text: 'Pfarrheim Syke, Uhrzeit folgt' },
+          { ohneDatum: '{anmeldestart}', titel: 'Anmeldung öffnet', text: 'Die Plätze sind begrenzt' },
+          { ohneDatum: '{anmeldeschluss}', titel: 'Anmeldeschluss', text: 'Voraussichtlich' },
+          { ohneDatum: '{absagefrist}', titel: 'Bis hier kostenfrei absagen' },
+          { ohneDatum: '{beginn}', titel: 'Abfahrt, {beginn_wochentag}', text: 'Pfarrheim Syke, {abfahrtszeit}' },
+          { ohneDatum: '{ende}', titel: 'Rückkehr, {ende_wochentag}', text: 'Pfarrheim Syke, {rueckkehrzeit}' },
         ],
       },
       {
@@ -806,7 +814,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
         anker: 'beitrag',
         schild: 'Beitrag',
         titel: 'Alles drin',
-        text: `Essen, Betreuung rund um die Uhr, Programm und Ausflüge sind enthalten. Dazu kommt nur etwas Taschengeld für den Lagershop.\n\nDie Preise sind von 2026. ${offen('Für 2027 sind sie noch nicht bestätigt.')}`,
+        text: 'Essen, Betreuung rund um die Uhr, Programm und Ausflüge sind enthalten. Dazu kommt nur etwas Taschengeld für den Lagershop.\n\n{beitragshinweis}',
       },
       {
         blockType: 'lbKarten',
@@ -817,18 +825,18 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
             symbol: 'hilfe',
             ton: 'gelb',
             titel: 'Zu viel für Ihre Familie?',
-            text: `Geld soll kein Grund sein, zu Hause zu bleiben. Jutta Sievers hilft vertraulich weiter. Schreiben Sie an [${EMAIL}](mailto:${EMAIL}).`,
+            text: 'Geld soll kein Grund sein, zu Hause zu bleiben. {finanzhilfe} hilft vertraulich weiter. Schreiben Sie an [{email}](mailto:{email}).',
           },
           {
             symbol: 'absage',
             titel: 'Doch absagen?',
-            text: 'Bis zwei Wochen vor Beginn ist das kostenfrei. In Einzelfällen erstatten wir den Beitrag auch danach noch.',
+            text: 'Bis zum {absagefrist} ist das kostenfrei. In Einzelfällen erstatten wir den Beitrag auch danach noch.',
           },
           {
             symbol: 'pfarrheim',
             ton: 'gruen',
             titel: 'Wo ist das Lager?',
-            text: `${offen('Der Zeltplatz 2027 folgt.')} 2026 waren wir in Langwege bei Dinklage.`,
+            text: 'Zeltplatz {jahr}: {zeltplatz}. {vorjahr} waren wir in {zeltplatz_vorjahr}.',
           },
         ],
       },
@@ -836,8 +844,8 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
       weiter(ids, 'packliste', 'fragen'),
     ],
     meta: {
-      title: 'Anmeldung und Beitrag 2027',
-      description: 'Zeltlager Syke 2027: Termine, Teilnehmerbeitrag für ein oder mehrere Kinder, finanzielle Hilfe, Absagen und Kontoverbindung.',
+      title: 'Anmeldung und Beitrag {jahr}',
+      description: 'Zeltlager Syke {jahr}: Termine, Teilnehmerbeitrag für ein oder mehrere Kinder, finanzielle Hilfe, Absagen und Kontoverbindung.',
     },
   },
   {
@@ -852,7 +860,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
     layout: [
       {
         blockType: 'lbSeitenkopf',
-        schild: '6. bis 15. August',
+        schild: '{zeitraum}',
         titel: 'Notfall? Rufen Sie an.',
         text: 'Nur für Notfälle und nur während des Lagers erreichbar.',
         notruf: true,
@@ -905,7 +913,7 @@ export const unterseiten = (b: Bilder, ids: SeitenIds): Seite[] => [
       {
         blockType: 'lbZweispaltig',
         titel: 'Wieder zu Hause',
-        text: `Am Sonntag, 15. August, kommen wir am Pfarrheim in Syke an. ${offen('Die Uhrzeit folgt.')} Fundsachen verteilen wir direkt dort, bevor Sie Ihr Kind abholen.`,
+        text: 'Am {ende_wochentag}, {ende}, kommen wir am Pfarrheim in Syke an ({rueckkehrzeit}). Fundsachen verteilen wir direkt dort, bevor Sie Ihr Kind abholen.',
         farbe: 'dunkel',
         bild: b['g-pfarrheim'],
       },
@@ -963,8 +971,8 @@ export const impressumPage = {
         'Auf den Wührden 15, 28857 Syke',
         'Vertreten durch den Kirchenvorstand, dieser vertreten durch ==den Pfarrer (Name bitte ergänzen)==',
         { h3: 'Kontakt zum Zeltlager' },
-        'Lagerleitung: Alia Bormann, Lena Demske und Edwin Rheindt',
-        ['E-Mail: ', { text: EMAIL, url: `mailto:${EMAIL}` }],
+        'Lagerleitung: {leitung}',
+        ['E-Mail: ', { text: '{email}', url: 'mailto:{email}' }],
         { h3: 'Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV' },
         '==Name der verantwortlichen Person, Auf den Wührden 15, 28857 Syke==',
         { h3: 'Haftung für Inhalte und Links' },
@@ -981,7 +989,7 @@ export const impressumPage = {
         'Wir sammeln auf dieser Website so wenig Daten wie möglich: kein Tracking, keine Werbung, keine Analyse-Tools und keine Cookies für Besucherinnen und Besucher. Als Einrichtung der katholischen Kirche gilt für uns das Gesetz über den Kirchlichen Datenschutz (KDG) statt der DSGVO. Es schützt Ihre Daten auf vergleichbarem Niveau.',
         { h3: '1. Verantwortlich' },
         'Katholische Kirchengemeinde St. Paulus Syke, Auf den Wührden 15, 28857 Syke, vertreten durch den Kirchenvorstand.',
-        ['Für Fragen zum Zeltlager und zu Ihren Daten: ', { text: EMAIL, url: `mailto:${EMAIL}` }],
+        ['Für Fragen zum Zeltlager und zu Ihren Daten: ', { text: '{email}', url: 'mailto:{email}' }],
         { h3: '2. Betrieblicher Datenschutzbeauftragter' },
         '==Kontakt des Datenschutzbeauftragten der Kirchengemeinde bzw. des Bistums Osnabrück bitte ergänzen==',
         { h3: '3. Hosting' },

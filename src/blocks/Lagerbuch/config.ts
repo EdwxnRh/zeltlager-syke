@@ -193,7 +193,7 @@ export const LbTermine: Block = {
             type: 'date',
             admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' }, description: 'Leer lassen, wenn noch offen.' },
           }),
-          breit('50%', text('ohneDatum', 'Text statt Datum', { admin: { description: 'z. B. „Folgt“ oder „6. und 15. August“' } })),
+          breit('50%', text('ohneDatum', 'Text statt Datum', { admin: { description: 'z. B. „Folgt“ oder ein Platzhalter aus den Zeltlager-Infos wie {anmeldeschluss}' } })),
         ),
         row(half(titel()), half(text('text', 'Zusatz'))),
         { name: 'hervorheben', label: 'Weiß hinterlegen', type: 'checkbox' },
@@ -328,7 +328,7 @@ export const LbLeute: Block = {
         half(text('name', 'Name', { required: true })),
         half(bild('foto', 'Foto', { admin: { description: 'Ohne Foto erscheinen die Initialen.' } })),
       ),
-    ]),
+    ], { admin: { description: 'Leer lassen, um die Lagerleitung aus den Zeltlager-Infos zu zeigen.' } }),
     textarea('text', 'Text über der E-Mail-Adresse'),
   ],
 }

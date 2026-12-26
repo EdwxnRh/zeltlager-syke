@@ -3,14 +3,14 @@ import React from 'react'
 
 import { anmeldeLink, linkProps } from '@/components/Lagerbuch/links'
 import { Marked } from '@/components/Lagerbuch/Marked'
-import { getLager } from '@/components/Lagerbuch/Teile'
+import { getLager, mitEckdaten } from '@/components/Lagerbuch/Teile'
 import { Kopf, Lagerband } from './Kopf.client'
 
 type Links = { label: string; url?: string | null }[] | null | undefined
 const links = (l: Links) => (l || []).map(({ label, url }) => ({ label, ...linkProps(url) }))
 
 export async function Header() {
-  const [header, lager] = await Promise.all([getCachedGlobal('header', 0)(), getLager()])
+  const [header, lager] = await Promise.all([getCachedGlobal('header', 0)().then(mitEckdaten), getLager()])
   const nav = links(header.navItems)
   const menue = (header.menue || []).map((g) => ({ titel: g.titel || '', links: links(g.links) }))
 
