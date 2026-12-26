@@ -3,6 +3,7 @@ import type { Payload, PayloadRequest } from 'payload'
 import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Page } from '@/payload-types'
+import { getServerSideURL } from '@/utilities/getURL'
 
 import {
   bilder,
@@ -30,14 +31,24 @@ const benannt = (layout: Page['layout']): Page['layout'] =>
 
 const bilderOrdner = path.join(process.cwd(), 'src/endpoints/seed/bilder')
 
+/** Nur ein klares 404 zählt. Ist die Website nicht erreichbar (z. B. bei pnpm seed), gilt die Datei als vorhanden. */
+const dateiFehlt = async (url?: string | null) => {
+  if (!url) return true
+  try {
+    const antwort = await fetch(new URL(url, getServerSideURL()), { cache: 'no-store' })
+    await antwort.body?.cancel()
+    return antwort.status === 404
+  } catch {
+    return false
+  }
+}
+
 /**
  * Spielt die Startinhalte (Entwurf „Im Grünen“) ein.
  *
- * Achtung: Überschreibt die Startseite, die sieben Unterseiten, die
- * Zeltlager-Infos sowie Kopf- und Fußbereich mit den Inhalten aus
- * lagerbuch-content.ts. Impressum und Datenschutz werden nur angelegt, wenn es
- * die Seite noch nicht gibt. Andere Seiten, Beiträge, Bilder und Benutzer
- * bleiben erhalten (bis auf die Demo-Inhalte des Payload-Templates).
+ * Ergänzt nur, was fehlt: Bilder, Seiten, leere Zeltlager-Infos, Kopf- und
+ * Fußbereich. Schon vorhandene Inhalte bleiben unverändert (bis auf die
+ * Demo-Inhalte des Payload-Templates, die entfernt werden).
  */
 export const seed = async ({
   payload,
@@ -47,12 +58,15 @@ export const seed = async ({
   req: PayloadRequest
 }): Promise<void> => {
   payload.logger.info('Startinhalte werden eingespielt …')
-  const context = { disableRevalidate: true }
+  // Für jeden Aufruf neu: Payload merkt sich darin „Upload überspringen“, geteilt käme nur das erste Bild im Speicher an
+  const context = () => ({ disableRevalidate: true })
 
-  // Bilder nur einmal hochladen, damit wiederholtes Einspielen keine Kopien erzeugt
+  // Bilder nur einmal hochladen, damit wiederholtes Einspielen keine Kopien erzeugt.
+  // Fehlt zu einem Eintrag die Datei im Speicher, wird sie nachgereicht.
   const b: Bilder = {}
   for (const [name, { alt, fokus }] of Object.entries(bilder)) {
     const datei = `lagerszene-${name}.webp`
+    const filePath = path.join(bilderOrdner, datei)
     const { docs } = await payload.find({
       collection: 'media',
       where: { filename: { equals: datei } },
@@ -60,36 +74,42 @@ export const seed = async ({
       depth: 0,
       req,
     })
-    b[name] =
-      docs[0]?.id ??
-      (
-        await payload.create({
-          collection: 'media',
-          data: { alt, focalX: fokus[0], focalY: fokus[1] },
-          filePath: path.join(bilderOrdner, datei),
-          req,
-          context,
-        })
-      ).id
+    const bild = docs[0]
+    if (!bild) {
+      const data = { alt, focalX: fokus[0], focalY: fokus[1] }
+      b[name] = (await payload.create({ collection: 'media', data, filePath, req, context: context() })).id
+      continue
+    }
+    b[name] = bild.id
+    if (await dateiFehlt(bild.url))
+      await payload.update({
+        collection: 'media',
+        id: bild.id,
+        data: {},
+        filePath,
+        overwriteExistingFiles: true,
+        req,
+        context: context(),
+      })
   }
 
   await payload.delete({
     collection: 'pages',
     where: { slug: { in: templatePageSlugs } },
     req,
-    context,
+    context: context(),
   })
   await payload.delete({
     collection: 'posts',
     where: { slug: { in: templatePostSlugs } },
     req,
-    context,
+    context: context(),
   })
   await payload.delete({
     collection: 'users',
     where: { email: { equals: 'demo-author@example.com' } },
     req,
-    context,
+    context: context(),
   })
 
   // Schon gepflegte Zeltlager-Infos bleiben, nur leere Felder werden ergänzt
@@ -97,11 +117,14 @@ export const seed = async ({
   const gepflegt = lager.updatedAt
     ? Object.fromEntries(Object.entries(lager).filter(([, v]) => v !== null && v !== '' && !(Array.isArray(v) && !v.length)))
     : {}
-  await payload.updateGlobal({ slug: 'lager', data: { ...lagerData, ...gepflegt }, req, context })
-  await payload.updateGlobal({ slug: 'header', data: headerData, req, context })
-  await payload.updateGlobal({ slug: 'footer', data: footerData(b), req, context })
+  await payload.updateGlobal({ slug: 'lager', data: { ...lagerData, ...gepflegt }, req, context: context() })
+  const [kopf, fuss] = [
+    await payload.findGlobal({ slug: 'header', depth: 0, req }),
+    await payload.findGlobal({ slug: 'footer', depth: 0, req }),
+  ]
+  if (!kopf.updatedAt) await payload.updateGlobal({ slug: 'header', data: headerData, req, context: context() })
+  if (!fuss.updatedAt) await payload.updateGlobal({ slug: 'footer', data: footerData(b), req, context: context() })
 
-  // Vorhandene Seiten aktualisieren statt löschen: So bleibt auch nach einem Abbruch jede Seite erreichbar
   const { docs: vorhanden } = await payload.find({
     collection: 'pages',
     depth: 0,
@@ -110,24 +133,31 @@ export const seed = async ({
     req,
   })
   const ids: SeitenIds = Object.fromEntries(vorhanden.map((p) => [p.slug, p.id]))
-  const speichern = async (seite: ReturnType<typeof startseite>) => {
+  const anlegen = async (seite: ReturnType<typeof startseite>) => {
     const data = { ...seite, layout: benannt(seite.layout) }
-    ids[seite.slug] = ids[seite.slug]
-      ? (await payload.update({ collection: 'pages', id: ids[seite.slug], data, req, context })).id
-      : (await payload.create({ collection: 'pages', data, req, context })).id
+    ids[seite.slug] = (await payload.create({ collection: 'pages', data, req, context: context() })).id
   }
 
-  await speichern(startseite(b))
-  // Die Unterseiten verweisen aufeinander: fehlende erst anlegen, dann alle mit Verweisen speichern
-  for (const seite of unterseiten(b, {})) if (!ids[seite.slug]) await speichern(seite)
-  for (const seite of unterseiten(b, ids)) await speichern(seite)
+  if (!ids.home) await anlegen(startseite(b))
+  // Die Unterseiten verweisen aufeinander: erst anlegen, dann in den neuen die Verweise eintragen
+  const neu = unterseiten(b, {}).filter((s) => !ids[s.slug])
+  for (const seite of neu) await anlegen(seite)
+  for (const { slug, layout } of unterseiten(b, ids))
+    if (neu.some((s) => s.slug === slug))
+      await payload.update({
+        collection: 'pages',
+        id: ids[slug],
+        data: { layout: benannt(layout) },
+        req,
+        context: context(),
+      })
 
   const { totalDocs } = await payload.count({
     collection: 'pages',
     where: { slug: { equals: impressumPage.slug } },
     req,
   })
-  if (!totalDocs) await payload.create({ collection: 'pages', data: impressumPage, req, context })
+  if (!totalDocs) await payload.create({ collection: 'pages', data: impressumPage, req, context: context() })
 
   // Website neu aufbauen lassen, damit die neuen Inhalte sofort sichtbar sind
   try {
