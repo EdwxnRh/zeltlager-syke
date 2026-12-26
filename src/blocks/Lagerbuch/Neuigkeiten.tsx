@@ -5,9 +5,9 @@ import React from 'react'
 
 import type { LbNeuigkeitenBlock } from '@/payload-types'
 import { NewsGrid } from '@/components/Lagerbuch/News'
-import { Head, Section, type Tone } from '@/components/Lagerbuch/Section'
+import { Teil } from '@/components/Lagerbuch/Teile'
 
-export const LbNeuigkeiten: React.FC<LbNeuigkeitenBlock & Tone> = async ({ alt, anker, handschrift, titel, anzahl }) => {
+export const LbNeuigkeiten: React.FC<LbNeuigkeitenBlock> = async ({ anker, titel, anzahl }) => {
   const payload = await getPayload({ config: configPromise })
   const posts = await payload.find({
     collection: 'posts',
@@ -20,18 +20,14 @@ export const LbNeuigkeiten: React.FC<LbNeuigkeitenBlock & Tone> = async ({ alt, 
   if (posts.docs.length === 0) return null
 
   return (
-    <Section alt={alt} id={anker}>
-      <div className="wrap">
-        <Head eyebrow={handschrift} title={titel} />
-        <NewsGrid posts={posts.docs} />
-        {posts.totalDocs > posts.docs.length && (
-          <div className="ctas">
-            <Link className="more" href="/posts">
-              Alle Neuigkeiten
-            </Link>
-          </div>
-        )}
-      </div>
-    </Section>
+    <Teil id={anker}>
+      <h2>{titel}</h2>
+      <NewsGrid posts={posts.docs} />
+      {posts.totalDocs > posts.docs.length && (
+        <Link className="knopf rahmen" href="/posts">
+          Alle Neuigkeiten
+        </Link>
+      )}
+    </Teil>
   )
 }

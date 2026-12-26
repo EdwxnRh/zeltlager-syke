@@ -15,13 +15,14 @@ const BeforeDashboard: React.FC = () => {
       So pflegt ihr die Website:
       <ul className={`${baseClass}__instructions`}>
         <li>
-          <strong>Zeltlager-Infos</strong> (unter Einstellungen): Termin, Alter, Anmelde-Link, Notizzettel
-          „Auf einen Blick“ und Kontoverbindung. Das jedes Jahr zuerst aktualisieren.
+          <strong>Zeltlager-Infos</strong> (unter Einstellungen): Termin, Alter, Preise, Anmelde-Link, Notfallnummer
+          und Kontoverbindung. Das jedes Jahr zuerst aktualisieren. Sobald der Anmelde-Link eingetragen ist, wird
+          aus „Bescheid bekommen“ überall „Kind anmelden“.
         </li>
         <li>
-          <strong>Seiten → Startseite</strong>: alle Abschnitte der Startseite (Begrüßung, Infos, Team,
-          Tagesablauf, Packliste, Fotos, Fragen, Kontakt). Abschnitte lassen sich per Drag &amp; Drop
-          umsortieren. Mit „Vorschau“ seht ihr Änderungen sofort, erst „Veröffentlichen“ macht sie öffentlich.
+          <strong>Seiten</strong>: die Startseite und alle Unterseiten (Ein Tag, Betreuung, Heimweh, Packliste,
+          Anmeldung, Während des Lagers, Fragen). Abschnitte lassen sich per Drag &amp; Drop umsortieren. Mit
+          „Vorschau“ seht ihr Änderungen sofort, erst „Veröffentlichen“ macht sie öffentlich.
         </li>
         <li>
           <strong>Medien</strong>: Fotos und PDFs (z. B. Packliste, Gesundheitserklärung) hochladen.
@@ -29,11 +30,12 @@ const BeforeDashboard: React.FC = () => {
         </li>
         <li>
           Text zwischen <code>==zwei Gleichheitszeichen==</code> wird auf der Website gelb markiert, z. B. für
-          Angaben, die noch offen sind.
+          Angaben, die noch offen sind. <code>**fett**</code> und{' '}
+          <code>[Linktext](/packliste)</code> gehen auch.
         </li>
         <li>
-          Einmalig für eine leere Datenbank: <SeedButton />. Achtung: überschreibt Startseite, Impressum,
-          Zeltlager-Infos sowie Kopf- und Fußbereich.{' '}
+          Einmalig für eine leere Datenbank: <SeedButton />. Achtung: überschreibt die Startseite, die sieben
+          Unterseiten, die Zeltlager-Infos sowie Kopf- und Fußbereich.{' '}
           <a href="/" target="_blank">
             Zur Website
           </a>

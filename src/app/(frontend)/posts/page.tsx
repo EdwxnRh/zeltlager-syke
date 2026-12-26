@@ -22,11 +22,11 @@ export default async function Page() {
   })
 
   return (
-    <section className="band subhead">
+    <section className="teil rand hell">
       <PageClient />
-      <div className="wrap">
-        <h1 className="hd">
-          Neuigkeiten. <span>Aus dem Lager.</span>
+      <div>
+        <h1>
+          Neuigkeiten aus dem Lager
         </h1>
         <p className="lead">
           Lagerberichte, Infos für Eltern und alles, was rund ums Zeltlager passiert.

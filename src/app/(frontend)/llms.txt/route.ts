@@ -1,10 +1,8 @@
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-import { homeFacts, llmsTxt } from '@/components/Lagerbuch/facts'
-import { homePage } from '@/endpoints/seed/lagerbuch-content'
-import type { Page } from '@/payload-types'
-import { getCachedGlobal } from '@/utilities/getGlobals'
+import { faqListe, llmsTxt } from '@/components/Lagerbuch/facts'
+import { getLager } from '@/components/Lagerbuch/Teile'
 import { getServerSideURL } from '@/utilities/getURL'
 
 /** Kurzinfos für KI-Assistenten, erzeugt aus den Inhalten im Admin. */
@@ -14,15 +12,15 @@ export async function GET() {
   const payload = await getPayload({ config: configPromise })
   const { docs } = await payload.find({
     collection: 'pages',
-    where: { slug: { equals: 'home' } },
-    limit: 1,
+    limit: 100,
     depth: 0,
     overrideAccess: false,
-    select: { layout: true, meta: true },
+    sort: 'id',
+    select: { layout: true, slug: true, title: true, vorschau: true },
   })
-  const page = (docs[0] as Pick<Page, 'layout' | 'meta'> | undefined) || (homePage as unknown as Pick<Page, 'layout' | 'meta'>)
-  const lager = await getCachedGlobal('lager', 0)()
-  return new Response(llmsTxt(getServerSideURL(), lager || null, homeFacts(page.layout, page.meta)), {
+  const faq = docs.flatMap((d) => (d.layout || []).flatMap((b) => (b.blockType === 'lbFaq' ? faqListe(b.fragen) : [])))
+  const seiten = docs.map((d) => ({ slug: d.slug, title: d.title, text: d.vorschau?.text }))
+  return new Response(llmsTxt(getServerSideURL(), await getLager(), seiten, faq), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },
   })
 }

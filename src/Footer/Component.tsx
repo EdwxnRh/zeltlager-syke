@@ -2,49 +2,42 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import Link from 'next/link'
 import React from 'react'
 
-import { Marked } from '@/components/Lagerbuch/Marked'
 import { linkProps } from '@/components/Lagerbuch/links'
+import { Absatz, AnmeldeKnopf, Bild, getLager } from '@/components/Lagerbuch/Teile'
 
 export async function Footer() {
-  const footer = await getCachedGlobal('footer', 0)()
+  const [footer, lager] = await Promise.all([getCachedGlobal('footer', 1)(), getLager()])
 
   return (
-    <footer className="sitefoot">
-      <div className="wrap">
-        {footer?.beschreibung && (
-          <div className="fine">
-            {footer.beschreibung.split('\n').filter(Boolean).map((p, i) => (
-              <p key={i}>
-                <Marked text={p} />
-              </p>
+    <>
+      <div aria-hidden="true" className="baum" />
+      <footer className="teil dunkel fuss">
+        {!!footer.bilder?.length && (
+          <div aria-hidden="true" className="streifen">
+            {footer.bilder.map((b, i) => (
+              <Bild bild={b} deko key={i} sizes="250px" />
             ))}
           </div>
         )}
-        {footer?.spalten && footer.spalten.length > 0 && (
-          <div className="cols">
-            {footer.spalten.map((s, i) => (
-              <div key={s.id || i}>
-                <h4>{s.titel}</h4>
-                <ul>
-                  {s.links?.map((l, j) => (
-                    <li key={l.id || j}>{l.url ? <a {...linkProps(l.url)}>{l.label}</a> : l.label}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+        <div className="rand fussraum">
+          <div className="stapel">
+            {footer.titel && <h2>{footer.titel}</h2>}
+            <Absatz text={footer.beschreibung} />
+            <AnmeldeKnopf className="weiss" />
           </div>
-        )}
-        <div className="fbottom">
-          <p>
-            {footer?.copyright}
-            {footer?.handschrift && <> · {footer.handschrift}</>}
-          </p>
-          <Link aria-label="Zeltlager Syke, zur Startseite" href="/">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="Zeltlager Syke" className="fbanner" height={88} src="/logo-navy.png" width={88} />
-          </Link>
+          <div>
+            <a href={`mailto:${lager.email}`}>{lager.email}</a>
+            <Absatz text={footer.anschrift} />
+          </div>
+          <nav aria-label="Alle Seiten">
+            {footer.links?.map((l) => (
+              <Link key={l.id} {...linkProps(l.url)}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   )
 }

@@ -4,6 +4,7 @@ import * as migration_20261206_222627_programm_termine from './20261206_222627_p
 import * as migration_20261213_151338_neuigkeiten from './20261213_151338_neuigkeiten';
 import * as migration_20261213_223905_apple_stil from './20261213_223905_apple_stil';
 import * as migration_20261215_155550_steckbrief from './20261215_155550_steckbrief';
+import * as migration_20261226_204642_im_gruenen from './20261226_204642_im_gruenen';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261215_155550_steckbrief.up,
     down: migration_20261215_155550_steckbrief.down,
-    name: '20261215_155550_steckbrief'
+    name: '20261215_155550_steckbrief',
+  },
+  {
+    up: migration_20261226_204642_im_gruenen.up,
+    down: migration_20261226_204642_im_gruenen.down,
+    name: '20261226_204642_im_gruenen'
   },
 ];

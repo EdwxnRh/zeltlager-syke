@@ -1,3 +1,20 @@
+# Zeltlager Syke
+
+Next.js und Payload CMS. Lokal starten (Docker Desktop muss laufen):
+
+1. `.env.example` nach `.env` kopieren und die drei Geheimnisse ausfüllen
+2. `docker compose up -d` startet die Datenbank (Port 54320)
+3. `pnpm install`
+4. `pnpm seed` legt die Tabellen an und spielt die Startinhalte ein (überschreibt die acht Seiten, nur lokal)
+5. `pnpm dev`, dann http://localhost:3000 und http://localhost:3000/admin (beim ersten Mal ein Konto anlegen)
+
+Felder oder Abschnitte geändert? `pnpm payload generate:types` und `pnpm payload migrate:create`, danach `pnpm payload migrate`.
+
+Der Branch `dev` wird bei Vercel nicht automatisch gebaut (`vercel.json`), weil jeder Build die Datenbank
+migriert. Für Vorschauen zuerst eine eigene Vorschau-Datenbank einrichten.
+
+---
+
 # Payload Website Template
 
 This is the official [Payload Website Template](https://github.com/payloadcms/payload/blob/3.x/templates/website). Use it to power websites, blogs, or portfolios from small to enterprise. This repo includes a fully-working backend, enterprise-grade admin panel, and a beautifully designed, production-ready website.

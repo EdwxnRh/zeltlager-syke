@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 
-import { Inter } from 'next/font/google'
+import { Gabarito, Luckiest_Guy } from 'next/font/google'
 import React from 'react'
 
 import { AdminBar } from '@/components/AdminBar'
-import { IconSprite } from '@/components/Lagerbuch/Icons'
+import { SymbolSprite } from '@/components/Lagerbuch/Symbol'
 import { Footer } from '@/Footer/Component'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
@@ -12,23 +12,19 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
 import './globals.css'
-import './site.css'
+import './gruen.css'
 import { getServerSideURL } from '@/utilities/getURL'
 
 // Schriften werden beim Build heruntergeladen und von der eigenen Domain
 // ausgeliefert (keine Verbindung zu Google beim Besuch der Seite).
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
-  display: 'swap',
-})
+const gabarito = Gabarito({ subsets: ['latin'], variable: '--font-text', display: 'swap' })
+const luckiest = Luckiest_Guy({ subsets: ['latin'], weight: '400', variable: '--font-titel', display: 'swap' })
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={inter.variable} data-theme="light" lang="de">
+    <html className={`${gabarito.variable} ${luckiest.variable}`} data-theme="light" lang="de">
       <head>
         <link href="/favicon.ico" rel="icon" sizes="48x48" />
         <link href="/favicon-96.png" rel="icon" sizes="96x96" type="image/png" />
@@ -37,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link href="/llms.txt" rel="alternate" title="Kurzinfos für KI-Assistenten" type="text/plain" />
       </head>
       <body>
-        <IconSprite />
+        <SymbolSprite />
         <Providers>
           <AdminBar
             adminBarProps={{
@@ -73,5 +69,5 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#fbfbfd',
+  themeColor: '#0d443a',
 }

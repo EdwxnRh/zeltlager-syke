@@ -56,7 +56,7 @@ export default async function Post({ params: paramsPromise }: Args) {
   const related = (post.relatedPosts || []).filter((p): p is Post => typeof p === 'object' && p !== null)
 
   return (
-    <article className="band subhead">
+    <article className="teil rand hell">
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
@@ -64,7 +64,7 @@ export default async function Post({ params: paramsPromise }: Args) {
 
       {draft && <LivePreviewListener />}
 
-      <div className="wrap postwrap">
+      <div className="lesetext">
         <Link className="back" href="/posts">
           ← Alle Neuigkeiten
         </Link>
@@ -73,19 +73,19 @@ export default async function Post({ params: paramsPromise }: Args) {
             <time dateTime={post.publishedAt}>{formatDatum(post.publishedAt)}</time>
           </p>
         )}
-        <h1 className="hd">{post.title}</h1>
+        <h1>{post.title}</h1>
         {post.meta?.description && <p className="lead">{post.meta.description}</p>}
         {hero && (
           <figure className="postimg">
             <Media priority resource={hero} size="(max-width: 860px) 100vw, 820px" />
           </figure>
         )}
-        <div className="textblock postbody">
+        <div className="postbody">
           <RichText data={post.content} enableGutter={false} enableProse={false} />
         </div>
       </div>
       {related.length > 0 && (
-        <div className="wrap" style={{ marginTop: 60 }}>
+        <div className="verwandt">
           <h2>Mehr aus dem Lager</h2>
           <NewsGrid posts={related} />
         </div>

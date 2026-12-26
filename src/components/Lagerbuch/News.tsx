@@ -52,7 +52,7 @@ export const NewsPagination: React.FC<{ page: number; totalPages: number }> = ({
   return (
     <nav aria-label="Seiten" className="pager">
       {page > 1 && (
-        <Link className="btn line" href={href(page - 1)}>
+        <Link className="knopf rahmen" href={href(page - 1)}>
           ← Neuere
         </Link>
       )}
@@ -60,7 +60,7 @@ export const NewsPagination: React.FC<{ page: number; totalPages: number }> = ({
         Seite {page} von {totalPages}
       </span>
       {page < totalPages && (
-        <Link className="btn line" href={href(page + 1)}>
+        <Link className="knopf rahmen" href={href(page + 1)}>
           Ältere →
         </Link>
       )}

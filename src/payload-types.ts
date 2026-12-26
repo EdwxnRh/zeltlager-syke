@@ -167,30 +167,46 @@ export interface Page {
    * Die Abschnitte der Seite von oben nach unten. Per Drag & Drop umsortieren, über „Abschnitt hinzufügen“ neue einfügen.
    */
   layout: (
-    | LbHeroBlock
-    | LbCountdownBlock
-    | LbIntroBlock
-    | LbInfoBlock
-    | LbTermineBlock
+    | LbSeitenkopfBlock
     | LbKartenBlock
-    | LbTeamBlock
-    | LbTagesablaufBlock
-    | LbPacklisteBlock
-    | LbFotosBlock
-    | LbFotobandBlock
-    | LbSteckbriefBlock
-    | LbNeuigkeitenBlock
-    | LbFaqBlock
-    | LbAufrufBlock
-    | LbDownloadsBlock
-    | LbKontaktBlock
+    | LbZweispaltigBlock
     | LbTextBlock
+    | LbZitatBlock
+    | LbAufklappenBlock
+    | LbWeiterBlock
+    | LbTermineBlock
+    | LbBeitragBlock
+    | LbKontoBlock
+    | LbTagesablaufBlock
+    | LbLiveBlock
+    | LbPacklisteBlock
+    | LbPostkarteBlock
+    | LbLeuteBlock
+    | LbFaqBlock
+    | LbDownloadsBlock
+    | LbHeroBlock
+    | LbEckdatenBlock
+    | LbSchnellwahlBlock
+    | LbRundbilderBlock
+    | LbProgrammBlock
+    | LbVertrauenBlock
+    | LbPlanBlock
+    | LbEinladungenBlock
+    | LbNeuigkeitenBlock
     | CallToActionBlock
     | ContentBlock
     | MediaBlock
     | ArchiveBlock
     | FormBlock
   )[];
+  vorschau?: {
+    text?: string | null;
+    bild?: (number | null) | Media;
+    /**
+     * Wörter, bei denen die Suche auf „Fragen und Kontakt“ diese Seite vorschlägt.
+     */
+    suchworte?: string | null;
+  };
   meta?: {
     title?: string | null;
     /**
@@ -211,37 +227,20 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbHeroBlock".
+ * via the `definition` "LbSeitenkopfBlock".
  */
-export interface LbHeroBlock {
+export interface LbSeitenkopfBlock {
   /**
-   * Sichtbar ist das Zeltlager-Banner. Dieser Text wird vorgelesen und von Suchmaschinen gelesen.
+   * Ein bis zwei Wörter, optional.
    */
+  schild?: string | null;
   titel: string;
-  handschrift?: string | null;
-  /**
-   * z. B. „Sommer 2027 · 6. bis 15. August · Ort ==folgt==“. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
-   */
-  infozeile?: string | null;
-  buttonText?: string | null;
-  /**
-   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
-   */
-  buttonLink?: string | null;
-  mehrText?: string | null;
-  /**
-   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
-   */
-  mehrLink?: string | null;
-  /**
-   * Optional. Am besten ein breites Querformat-Foto (mind. 2000 px breit).
-   */
+  text?: string | null;
+  notruf?: boolean | null;
   bild?: (number | null) | Media;
-  bildunterschrift?: string | null;
-  stempel?: string | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'lbHero';
+  blockType: 'lbSeitenkopf';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -268,7 +267,6 @@ export interface Media {
     };
     [k: string]: unknown;
   } | null;
-  _objectKey?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
@@ -368,622 +366,102 @@ export interface FolderInterface {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbCountdownBlock".
- */
-export interface LbCountdownBlock {
-  vorher?: string | null;
-  nachher?: string | null;
-  waehrend?: string | null;
-  /**
-   * Das Datum kommt aus den Zeltlager-Infos (erster und letzter Lagertag).
-   */
-  danach?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbCountdown';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbIntroBlock".
- */
-export interface LbIntroBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#willkommen“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  handschrift?: string | null;
-  einleitung: string;
-  text?: string | null;
-  zahlen?:
-    | {
-        zahl: string;
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  buttonText?: string | null;
-  /**
-   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
-   */
-  buttonLink?: string | null;
-  /**
-   * Optional. Breites Querformat (21:9). Ohne Foto erscheint ein Platzhalter.
-   */
-  foto?: (number | null) | Media;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbIntro';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbInfoBlock".
- */
-export interface LbInfoBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#lager“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  titel: string;
-  /**
-   * Die Kacheln kommen aus „Zeltlager-Infos → Kacheln „Auf einen Blick““.
-   */
-  untertitel?: string | null;
-  /**
-   * Ein Thema mit Preisen als Stichpunkten („Erstes Kind: 130 €“) wird ein eigener Abschnitt „Teilnehmerbeitrag“ mit großen Preisen und der Kontoverbindung. Andere Themen erscheinen als Kacheln unter „Auf einen Blick“. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
-   */
-  reiter?:
-    | {
-        name: string;
-        kurzinfo?: string | null;
-        icon?:
-          | (
-              | 'sun'
-              | 'cup'
-              | 'saw'
-              | 'bowl'
-              | 'compass'
-              | 'plate'
-              | 'fire'
-              | 'moon'
-              | 'acorn'
-              | 'tent'
-              | 'cal'
-              | 'euro'
-              | 'kid'
-              | 'cam'
-              | 'doc'
-              | 'heart'
-              | 'shield'
-              | 'star'
-              | 'wave'
-              | 'boot'
-              | 'mail'
-              | 'pill'
-              | 'music'
-              | 'bag'
-              | 'drop'
-              | 'tel'
-            )
-          | null;
-        sticker?: string | null;
-        /**
-         * Beim Teilnehmerbeitrag: die Zeile unter den Preisen. **Inklusive** wird so hervorgehoben.
-         */
-        text: string;
-        punkte?:
-          | {
-              text: string;
-              id?: string | null;
-            }[]
-          | null;
-        kontoAnzeigen?: boolean | null;
-        /**
-         * Optional, z. B. „Finanzielle Hilfe – Geld soll kein Grund sein.“
-         */
-        zusatz?: {
-          label?: string | null;
-          titel?: string | null;
-          text?: string | null;
-        };
-        button?: ('keiner' | 'anmeldung' | 'link') | null;
-        buttonText?: string | null;
-        buttonLink?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  blickButtonText?: string | null;
-  /**
-   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
-   */
-  blickButtonLink?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbInfo';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbTermineBlock".
- */
-export interface LbTermineBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#termine“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  handschrift?: string | null;
-  titel: string;
-  text?: string | null;
-  /**
-   * Termine in zeitlicher Reihenfolge. Vergangene Termine werden automatisch abgeschwächt. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
-   */
-  termine?:
-    | {
-        /**
-         * Leer lassen, wenn noch offen.
-         */
-        datum?: string | null;
-        /**
-         * z. B. „9 Uhr am Pfarrheim“
-         */
-        uhrzeit?: string | null;
-        /**
-         * z. B. „folgt“ (nur ohne Datum)
-         */
-        ohneDatum?: string | null;
-        titel: string;
-        text?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbTermine';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LbKartenBlock".
  */
 export interface LbKartenBlock {
   /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#infos“ direkt zu diesem Abschnitt springen.
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
    */
   anker?: string | null;
-  handschrift?: string | null;
-  titel: string;
-  text?: string | null;
-  darstellung?: ('karten' | 'aufkleber' | 'tipps') | null;
-  hintergrund?: ('weiss' | 'mist') | null;
-  /**
-   * Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
-   */
+  titel?: string | null;
+  farbe?: ('hell' | 'blatt' | 'gruen' | 'dunkel') | null;
+  spalten?: ('drei' | 'zwei') | null;
   karten?:
     | {
-        icon?:
+        symbol?:
           | (
-              | 'sun'
-              | 'cup'
-              | 'saw'
-              | 'bowl'
-              | 'compass'
-              | 'plate'
-              | 'fire'
-              | 'moon'
-              | 'acorn'
-              | 'tent'
-              | 'cal'
-              | 'euro'
-              | 'kid'
-              | 'cam'
-              | 'doc'
-              | 'heart'
-              | 'shield'
-              | 'star'
-              | 'wave'
-              | 'boot'
-              | 'mail'
-              | 'pill'
-              | 'music'
-              | 'bag'
-              | 'drop'
-              | 'tel'
+              | 'uhr'
+              | 'team'
+              | 'heimweh'
+              | 'muenzen'
+              | 'rucksack'
+              | 'frage'
+              | 'erstehilfe'
+              | 'rettungsring'
+              | 'medizin'
+              | 'telefon'
+              | 'gespraech'
+              | 'brief'
+              | 'zeltkind'
+              | 'besuch'
+              | 'fahne'
+              | 'anhaenger'
+              | 'formular'
+              | 'bus'
+              | 'pfarrheim'
+              | 'absage'
+              | 'hilfe'
+              | 'wegweiser'
+              | 'kochtopf'
+              | 'kalender'
+              | 'geschenk'
+              | 'lagershop'
             )
           | null;
         titel: string;
+        ton?: ('weiss' | 'gelb' | 'gruen') | null;
+        /**
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         */
         text?: string | null;
         id?: string | null;
       }[]
     | null;
-  buttonText?: string | null;
   /**
-   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
    */
-  buttonLink?: string | null;
+  fussnote?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'lbKarten';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbTeamBlock".
+ * via the `definition` "LbZweispaltigBlock".
  */
-export interface LbTeamBlock {
+export interface LbZweispaltigBlock {
   /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#team“ direkt zu diesem Abschnitt springen.
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
    */
   anker?: string | null;
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
   titel: string;
-  handschrift?: string | null;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
   text?: string | null;
+  farbe?: ('hell' | 'blatt' | 'gruen' | 'dunkel') | null;
   /**
-   * Optional: ein Foto vom ganzen Team über den Karten.
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
    */
-  gruppenfoto?: (number | null) | Media;
-  karten?:
-    | {
-        icon?:
-          | (
-              | 'sun'
-              | 'cup'
-              | 'saw'
-              | 'bowl'
-              | 'compass'
-              | 'plate'
-              | 'fire'
-              | 'moon'
-              | 'acorn'
-              | 'tent'
-              | 'cal'
-              | 'euro'
-              | 'kid'
-              | 'cam'
-              | 'doc'
-              | 'heart'
-              | 'shield'
-              | 'star'
-              | 'wave'
-              | 'boot'
-              | 'mail'
-              | 'pill'
-              | 'music'
-              | 'bag'
-              | 'drop'
-              | 'tel'
-            )
-          | null;
-        titel: string;
-        text: string;
-        /**
-         * z. B. „Alle mit Juleica.“
-         */
-        handschrift?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbTeam';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbTagesablaufBlock".
- */
-export interface LbTagesablaufBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#tag“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  titel: string;
-  text?: string | null;
-  eintraege?:
-    | {
-        zeit: string;
-        titel: string;
-        icon?:
-          | (
-              | 'sun'
-              | 'cup'
-              | 'saw'
-              | 'bowl'
-              | 'compass'
-              | 'plate'
-              | 'fire'
-              | 'moon'
-              | 'acorn'
-              | 'tent'
-              | 'cal'
-              | 'euro'
-              | 'kid'
-              | 'cam'
-              | 'doc'
-              | 'heart'
-              | 'shield'
-              | 'star'
-              | 'wave'
-              | 'boot'
-              | 'mail'
-              | 'pill'
-              | 'music'
-              | 'bag'
-              | 'drop'
-              | 'tel'
-            )
-          | null;
-        text?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  notizen?:
-    | {
-        titel: string;
-        stil?: ('gruen' | 'weiss') | null;
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbTagesablauf';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbPacklisteBlock".
- */
-export interface LbPacklisteBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#packliste“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  handschrift?: string | null;
-  titel: string;
-  text?: string | null;
-  tipp?: string | null;
-  /**
-   * Die Kinder können die Gegenstände abhaken. Der Fortschritt wird nur im eigenen Browser gespeichert.
-   */
-  kategorien?:
-    | {
-        name: string;
-        gegenstaende?:
-          | {
-              name: string;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * z. B. vollständige Packliste oder Gesundheitserklärung als PDF.
-   */
-  dokumente?:
-    | {
-        titel: string;
-        datei: number | Media;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbPackliste';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbFotosBlock".
- */
-export interface LbFotosBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#fotos“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  handschrift?: string | null;
-  titel: string;
-  text?: string | null;
-  /**
-   * Bitte nur Fotos verwenden, für die eine Einverständniserklärung der Eltern vorliegt.
-   */
-  fotos?:
-    | {
-        bild: number | Media;
-        unterschrift?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbFotos';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbFotobandBlock".
- */
-export interface LbFotobandBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#foto“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  titel: string;
-  text?: string | null;
-  /**
-   * Querformat, mind. 2000 px breit. Ohne Foto erscheint eine dunkle Fläche mit Hinweis.
-   */
-  bild?: (number | null) | Media;
-  platzhalter?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbFotoband';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbSteckbriefBlock".
- */
-export interface LbSteckbriefBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#steckbrief“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  titel: string;
-  text?: string | null;
-  /**
-   * Kurze, sachliche Fakten. Suchmaschinen und KI-Assistenten lesen diese Zeilen besonders gern. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
-   */
-  zeilen?:
-    | {
-        frage: string;
-        antwort: string;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbSteckbrief';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbNeuigkeitenBlock".
- */
-export interface LbNeuigkeitenBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#neuigkeiten“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  handschrift?: string | null;
-  titel: string;
-  /**
-   * Zeigt die neuesten Beiträge aus „Neuigkeiten“. Ohne Beiträge bleibt der Abschnitt unsichtbar.
-   */
-  anzahl?: number | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbNeuigkeiten';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbFaqBlock".
- */
-export interface LbFaqBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#fragen“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  titel: string;
-  handschrift?: string | null;
+  textRechts?: string | null;
   fragen?:
     | {
-        frage: string;
         /**
-         * z. B. „Anmeldung“ oder „Im Lager“. Daraus werden Filter-Knöpfe über den Fragen.
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
          */
-        thema?: string | null;
-        antwort: {
-          root: {
-            type: string;
-            children: {
-              type: any;
-              version: number;
-              [k: string]: unknown;
-            }[];
-            direction: ('ltr' | 'rtl') | null;
-            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-            indent: number;
-            version: number;
-          };
-          [k: string]: unknown;
-        };
+        text: string;
         id?: string | null;
       }[]
     | null;
+  bild?: (number | null) | Media;
+  kontakt?: boolean | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'lbFaq';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbAufrufBlock".
- */
-export interface LbAufrufBlock {
-  handschrift?: string | null;
-  titel: string;
-  /**
-   * Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
-   */
-  text?: string | null;
-  buttonText?: string | null;
-  zweiterText?: string | null;
-  /**
-   * Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).
-   */
-  zweiterLink?: string | null;
-  hinweisOhneLink?: string | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbAufruf';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbDownloadsBlock".
- */
-export interface LbDownloadsBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#dokumente“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  handschrift?: string | null;
-  titel: string;
-  text?: string | null;
-  dokumente?:
-    | {
-        titel: string;
-        /**
-         * Ohne Datei steht dort „folgt in Kürze“.
-         */
-        datei?: (number | null) | Media;
-        text?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbDownloads';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbKontaktBlock".
- */
-export interface LbKontaktBlock {
-  /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#kontakt“ direkt zu diesem Abschnitt springen.
-   */
-  anker?: string | null;
-  titel: string;
-  text?: string | null;
-  karten?:
-    | {
-        /**
-         * z. B. „Lagerleitung“
-         */
-        rolle?: string | null;
-        /**
-         * Erscheint klein unter der E-Mail-Adresse bzw. Telefonnummer.
-         */
-        name?: string | null;
-        /**
-         * Die erste E-Mail-Adresse oder Telefonnummer erscheint groß. Alle anderen Zeilen stehen klein unten in der Karte.
-         */
-        details?: string | null;
-        foto?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Das Datum kommt automatisch aus den Zeltlager-Infos (erster Lagertag).
-   */
-  kalender?: {
-    anzeigen?: boolean | null;
-    titel?: string | null;
-    text?: string | null;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbKontakt';
+  blockType: 'lbZweispaltig';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -991,10 +469,9 @@ export interface LbKontaktBlock {
  */
 export interface LbTextBlock {
   /**
-   * Kurzer Name ohne Leerzeichen. Menüpunkte können mit „#text“ direkt zu diesem Abschnitt springen.
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
    */
   anker?: string | null;
-  handschrift?: string | null;
   titel?: string | null;
   inhalt: {
     root: {
@@ -1011,10 +488,613 @@ export interface LbTextBlock {
     };
     [k: string]: unknown;
   };
-  hintergrund?: ('weiss' | 'mist') | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'lbText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbZitatBlock".
+ */
+export interface LbZitatBlock {
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  /**
+   * Ohne Überschrift erscheint nur der grüne Kasten.
+   */
+  titel?: string | null;
+  bilder?: (number | Media)[] | null;
+  text: string;
+  zusatz?: string | null;
+  knopf?: {
+    art?: ('keiner' | 'anmeldung' | 'link') | null;
+    text?: string | null;
+    /**
+     * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+     */
+    link?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbZitat';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbAufklappenBlock".
+ */
+export interface LbAufklappenBlock {
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  titel: string;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  fragen?:
+    | {
+        frage: string;
+        /**
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         */
+        antwort: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbAufklappen';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbWeiterBlock".
+ */
+export interface LbWeiterBlock {
+  titel: string;
+  /**
+   * Bild und Kurztext stehen bei der jeweiligen Seite unter „Vorschau“.
+   */
+  seiten?: (number | Page)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbWeiter';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbTermineBlock".
+ */
+export interface LbTermineBlock {
+  /**
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
+   */
+  anker?: string | null;
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  titel: string;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  darstellung?: ('liste' | 'uebersicht') | null;
+  /**
+   * In zeitlicher Reihenfolge. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  termine?:
+    | {
+        /**
+         * Leer lassen, wenn noch offen.
+         */
+        datum?: string | null;
+        /**
+         * z. B. „Folgt“ oder „6. und 15. August“
+         */
+        ohneDatum?: string | null;
+        titel: string;
+        text?: string | null;
+        hervorheben?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  anmeldeKnopf?: boolean | null;
+  knopf?: {
+    art?: ('keiner' | 'anmeldung' | 'link') | null;
+    text?: string | null;
+    /**
+     * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+     */
+    link?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbTermine';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbBeitragBlock".
+ */
+export interface LbBeitragBlock {
+  /**
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
+   */
+  anker?: string | null;
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  titel: string;
+  /**
+   * Die Preise stehen in den Zeltlager-Infos. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbBeitrag';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbKontoBlock".
+ */
+export interface LbKontoBlock {
+  titel: string;
+  /**
+   * Die IBAN steht in den Zeltlager-Infos. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbKonto';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbTagesablaufBlock".
+ */
+export interface LbTagesablaufBlock {
+  /**
+   * Der Hintergrund wandert von selbst vom Morgen in die Nacht.
+   */
+  eintraege?:
+    | {
+        /**
+         * z. B. „7:45“ oder „Abends“
+         */
+        zeit: string;
+        kurz?: string | null;
+        titel: string;
+        /**
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         */
+        text?: string | null;
+        bild?: (number | null) | Media;
+        merkTitel?: string | null;
+        merkText?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbTagesablauf';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbLiveBlock".
+ */
+export interface LbLiveBlock {
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  hinweis?: string | null;
+  eintraege?:
+    | {
+        /**
+         * z. B. 08:15
+         */
+        ab: string;
+        /**
+         * z. B. „8:15“ oder „Abends“
+         */
+        zeit: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbLive';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbPacklisteBlock".
+ */
+export interface LbPacklisteBlock {
+  /**
+   * Zum Abhaken. Die Haken bleiben nur auf dem Gerät der Familie gespeichert. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  kategorien?:
+    | {
+        name: string;
+        gegenstaende?:
+          | {
+              name: string;
+              hinweis?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbPackliste';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbPostkarteBlock".
+ */
+export interface LbPostkarteBlock {
+  /**
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
+   */
+  anker?: string | null;
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  titel: string;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  /**
+   * Der erste Satz steht schon auf der Karte.
+   */
+  saetze?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  hinweis?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbPostkarte';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbLeuteBlock".
+ */
+export interface LbLeuteBlock {
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  titel: string;
+  leute?:
+    | {
+        name: string;
+        /**
+         * Ohne Foto erscheinen die Initialen.
+         */
+        foto?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  text?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbLeute';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbFaqBlock".
+ */
+export interface LbFaqBlock {
+  fragen?:
+    | {
+        frage: string;
+        thema?: string | null;
+        antwort: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        /**
+         * Wörter, nach denen Eltern suchen, die aber nicht im Text stehen.
+         */
+        suchworte?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbFaq';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbDownloadsBlock".
+ */
+export interface LbDownloadsBlock {
+  /**
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
+   */
+  anker?: string | null;
+  titel: string;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  farbe?: ('hell' | 'blatt' | 'gruen' | 'dunkel') | null;
+  dokumente?:
+    | {
+        titel: string;
+        /**
+         * Ohne Datei steht dort „Folgt“.
+         */
+        datei?: (number | null) | Media;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbDownloads';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbHeroBlock".
+ */
+export interface LbHeroBlock {
+  titel: string;
+  text?: string | null;
+  /**
+   * Füllt den ganzen Bildschirm. Der Bildausschnitt folgt dem Fokuspunkt des Bildes.
+   */
+  bild?: (number | null) | Media;
+  kranzRechts?: string | null;
+  kranzLinks?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbHero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbEckdatenBlock".
+ */
+export interface LbEckdatenBlock {
+  eintraege?:
+    | {
+        bezeichnung: string;
+        wert: string;
+        zusatz?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbEckdaten';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbSchnellwahlBlock".
+ */
+export interface LbSchnellwahlBlock {
+  titel: string;
+  kacheln?:
+    | {
+        symbol?:
+          | (
+              | 'uhr'
+              | 'team'
+              | 'heimweh'
+              | 'muenzen'
+              | 'rucksack'
+              | 'frage'
+              | 'erstehilfe'
+              | 'rettungsring'
+              | 'medizin'
+              | 'telefon'
+              | 'gespraech'
+              | 'brief'
+              | 'zeltkind'
+              | 'besuch'
+              | 'fahne'
+              | 'anhaenger'
+              | 'formular'
+              | 'bus'
+              | 'pfarrheim'
+              | 'absage'
+              | 'hilfe'
+              | 'wegweiser'
+              | 'kochtopf'
+              | 'kalender'
+              | 'geschenk'
+              | 'lagershop'
+            )
+          | null;
+        text: string;
+        /**
+         * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+         */
+        link: string;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbSchnellwahl';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbRundbilderBlock".
+ */
+export interface LbRundbilderBlock {
+  titel: string;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  bilder?: (number | Media)[] | null;
+  knopf?: {
+    art?: ('keiner' | 'anmeldung' | 'link') | null;
+    text?: string | null;
+    /**
+     * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+     */
+    link?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbRundbilder';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbProgrammBlock".
+ */
+export interface LbProgrammBlock {
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  titel: string;
+  karten?:
+    | {
+        titel: string;
+        bild?: (number | null) | Media;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbProgramm';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbVertrauenBlock".
+ */
+export interface LbVertrauenBlock {
+  titel: string;
+  bild?: (number | null) | Media;
+  schilder?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  punkte?:
+    | {
+        titel: string;
+        /**
+         * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+         */
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  knopf?: {
+    art?: ('keiner' | 'anmeldung' | 'link') | null;
+    text?: string | null;
+    /**
+     * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+     */
+    link?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbVertrauen';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbPlanBlock".
+ */
+export interface LbPlanBlock {
+  /**
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
+   */
+  anker?: string | null;
+  /**
+   * Ein bis zwei Wörter, optional.
+   */
+  schild?: string | null;
+  titel: string;
+  /**
+   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
+   */
+  text?: string | null;
+  bild?: (number | null) | Media;
+  orte?:
+    | {
+        name: string;
+        x: number;
+        y: number;
+        text?: string | null;
+        bild?: (number | null) | Media;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbPlan';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbEinladungenBlock".
+ */
+export interface LbEinladungenBlock {
+  karten?:
+    | {
+        titel: string;
+        bild?: (number | null) | Media;
+        text?: string | null;
+        knopf?: {
+          art?: ('keiner' | 'anmeldung' | 'link') | null;
+          text?: string | null;
+          /**
+           * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+           */
+          link?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbEinladungen';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbNeuigkeitenBlock".
+ */
+export interface LbNeuigkeitenBlock {
+  /**
+   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
+   */
+  anker?: string | null;
+  titel: string;
+  /**
+   * Zeigt die neuesten Beiträge aus „Neuigkeiten“. Ohne Beiträge bleibt der Abschnitt unsichtbar.
+   */
+  anzahl?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'lbNeuigkeiten';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1731,29 +1811,44 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        lbHero?: T | LbHeroBlockSelect<T>;
-        lbCountdown?: T | LbCountdownBlockSelect<T>;
-        lbIntro?: T | LbIntroBlockSelect<T>;
-        lbInfo?: T | LbInfoBlockSelect<T>;
-        lbTermine?: T | LbTermineBlockSelect<T>;
+        lbSeitenkopf?: T | LbSeitenkopfBlockSelect<T>;
         lbKarten?: T | LbKartenBlockSelect<T>;
-        lbTeam?: T | LbTeamBlockSelect<T>;
-        lbTagesablauf?: T | LbTagesablaufBlockSelect<T>;
-        lbPackliste?: T | LbPacklisteBlockSelect<T>;
-        lbFotos?: T | LbFotosBlockSelect<T>;
-        lbFotoband?: T | LbFotobandBlockSelect<T>;
-        lbSteckbrief?: T | LbSteckbriefBlockSelect<T>;
-        lbNeuigkeiten?: T | LbNeuigkeitenBlockSelect<T>;
-        lbFaq?: T | LbFaqBlockSelect<T>;
-        lbAufruf?: T | LbAufrufBlockSelect<T>;
-        lbDownloads?: T | LbDownloadsBlockSelect<T>;
-        lbKontakt?: T | LbKontaktBlockSelect<T>;
+        lbZweispaltig?: T | LbZweispaltigBlockSelect<T>;
         lbText?: T | LbTextBlockSelect<T>;
+        lbZitat?: T | LbZitatBlockSelect<T>;
+        lbAufklappen?: T | LbAufklappenBlockSelect<T>;
+        lbWeiter?: T | LbWeiterBlockSelect<T>;
+        lbTermine?: T | LbTermineBlockSelect<T>;
+        lbBeitrag?: T | LbBeitragBlockSelect<T>;
+        lbKonto?: T | LbKontoBlockSelect<T>;
+        lbTagesablauf?: T | LbTagesablaufBlockSelect<T>;
+        lbLive?: T | LbLiveBlockSelect<T>;
+        lbPackliste?: T | LbPacklisteBlockSelect<T>;
+        lbPostkarte?: T | LbPostkarteBlockSelect<T>;
+        lbLeute?: T | LbLeuteBlockSelect<T>;
+        lbFaq?: T | LbFaqBlockSelect<T>;
+        lbDownloads?: T | LbDownloadsBlockSelect<T>;
+        lbHero?: T | LbHeroBlockSelect<T>;
+        lbEckdaten?: T | LbEckdatenBlockSelect<T>;
+        lbSchnellwahl?: T | LbSchnellwahlBlockSelect<T>;
+        lbRundbilder?: T | LbRundbilderBlockSelect<T>;
+        lbProgramm?: T | LbProgrammBlockSelect<T>;
+        lbVertrauen?: T | LbVertrauenBlockSelect<T>;
+        lbPlan?: T | LbPlanBlockSelect<T>;
+        lbEinladungen?: T | LbEinladungenBlockSelect<T>;
+        lbNeuigkeiten?: T | LbNeuigkeitenBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
         content?: T | ContentBlockSelect<T>;
         mediaBlock?: T | MediaBlockSelect<T>;
         archive?: T | ArchiveBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
+      };
+  vorschau?:
+    | T
+    | {
+        text?: T;
+        bild?: T;
+        suchworte?: T;
       };
   meta?:
     | T
@@ -1771,115 +1866,14 @@ export interface PagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbHeroBlock_select".
+ * via the `definition` "LbSeitenkopfBlock_select".
  */
-export interface LbHeroBlockSelect<T extends boolean = true> {
+export interface LbSeitenkopfBlockSelect<T extends boolean = true> {
+  schild?: T;
   titel?: T;
-  handschrift?: T;
-  infozeile?: T;
-  buttonText?: T;
-  buttonLink?: T;
-  mehrText?: T;
-  mehrLink?: T;
+  text?: T;
+  notruf?: T;
   bild?: T;
-  bildunterschrift?: T;
-  stempel?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbCountdownBlock_select".
- */
-export interface LbCountdownBlockSelect<T extends boolean = true> {
-  vorher?: T;
-  nachher?: T;
-  waehrend?: T;
-  danach?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbIntroBlock_select".
- */
-export interface LbIntroBlockSelect<T extends boolean = true> {
-  anker?: T;
-  handschrift?: T;
-  einleitung?: T;
-  text?: T;
-  zahlen?:
-    | T
-    | {
-        zahl?: T;
-        text?: T;
-        id?: T;
-      };
-  buttonText?: T;
-  buttonLink?: T;
-  foto?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbInfoBlock_select".
- */
-export interface LbInfoBlockSelect<T extends boolean = true> {
-  anker?: T;
-  titel?: T;
-  untertitel?: T;
-  reiter?:
-    | T
-    | {
-        name?: T;
-        kurzinfo?: T;
-        icon?: T;
-        sticker?: T;
-        text?: T;
-        punkte?:
-          | T
-          | {
-              text?: T;
-              id?: T;
-            };
-        kontoAnzeigen?: T;
-        zusatz?:
-          | T
-          | {
-              label?: T;
-              titel?: T;
-              text?: T;
-            };
-        button?: T;
-        buttonText?: T;
-        buttonLink?: T;
-        id?: T;
-      };
-  blickButtonText?: T;
-  blickButtonLink?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbTermineBlock_select".
- */
-export interface LbTermineBlockSelect<T extends boolean = true> {
-  anker?: T;
-  handschrift?: T;
-  titel?: T;
-  text?: T;
-  termine?:
-    | T
-    | {
-        datum?: T;
-        uhrzeit?: T;
-        ohneDatum?: T;
-        titel?: T;
-        text?: T;
-        id?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -1889,43 +1883,153 @@ export interface LbTermineBlockSelect<T extends boolean = true> {
  */
 export interface LbKartenBlockSelect<T extends boolean = true> {
   anker?: T;
-  handschrift?: T;
   titel?: T;
-  text?: T;
-  darstellung?: T;
-  hintergrund?: T;
+  farbe?: T;
+  spalten?: T;
   karten?:
     | T
     | {
-        icon?: T;
+        symbol?: T;
         titel?: T;
+        ton?: T;
         text?: T;
         id?: T;
       };
-  buttonText?: T;
-  buttonLink?: T;
+  fussnote?: T;
   id?: T;
   blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbTeamBlock_select".
+ * via the `definition` "LbZweispaltigBlock_select".
  */
-export interface LbTeamBlockSelect<T extends boolean = true> {
+export interface LbZweispaltigBlockSelect<T extends boolean = true> {
   anker?: T;
+  schild?: T;
   titel?: T;
-  handschrift?: T;
   text?: T;
-  gruppenfoto?: T;
-  karten?:
+  farbe?: T;
+  textRechts?: T;
+  fragen?:
     | T
     | {
-        icon?: T;
-        titel?: T;
         text?: T;
-        handschrift?: T;
         id?: T;
       };
+  bild?: T;
+  kontakt?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbTextBlock_select".
+ */
+export interface LbTextBlockSelect<T extends boolean = true> {
+  anker?: T;
+  titel?: T;
+  inhalt?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbZitatBlock_select".
+ */
+export interface LbZitatBlockSelect<T extends boolean = true> {
+  schild?: T;
+  titel?: T;
+  bilder?: T;
+  text?: T;
+  zusatz?: T;
+  knopf?:
+    | T
+    | {
+        art?: T;
+        text?: T;
+        link?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbAufklappenBlock_select".
+ */
+export interface LbAufklappenBlockSelect<T extends boolean = true> {
+  schild?: T;
+  titel?: T;
+  text?: T;
+  fragen?:
+    | T
+    | {
+        frage?: T;
+        antwort?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbWeiterBlock_select".
+ */
+export interface LbWeiterBlockSelect<T extends boolean = true> {
+  titel?: T;
+  seiten?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbTermineBlock_select".
+ */
+export interface LbTermineBlockSelect<T extends boolean = true> {
+  anker?: T;
+  schild?: T;
+  titel?: T;
+  text?: T;
+  darstellung?: T;
+  termine?:
+    | T
+    | {
+        datum?: T;
+        ohneDatum?: T;
+        titel?: T;
+        text?: T;
+        hervorheben?: T;
+        id?: T;
+      };
+  anmeldeKnopf?: T;
+  knopf?:
+    | T
+    | {
+        art?: T;
+        text?: T;
+        link?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbBeitragBlock_select".
+ */
+export interface LbBeitragBlockSelect<T extends boolean = true> {
+  anker?: T;
+  schild?: T;
+  titel?: T;
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbKontoBlock_select".
+ */
+export interface LbKontoBlockSelect<T extends boolean = true> {
+  titel?: T;
+  text?: T;
   id?: T;
   blockName?: T;
 }
@@ -1934,23 +2038,32 @@ export interface LbTeamBlockSelect<T extends boolean = true> {
  * via the `definition` "LbTagesablaufBlock_select".
  */
 export interface LbTagesablaufBlockSelect<T extends boolean = true> {
-  anker?: T;
-  titel?: T;
-  text?: T;
   eintraege?:
     | T
     | {
         zeit?: T;
+        kurz?: T;
         titel?: T;
-        icon?: T;
         text?: T;
+        bild?: T;
+        merkTitel?: T;
+        merkText?: T;
         id?: T;
       };
-  notizen?:
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbLiveBlock_select".
+ */
+export interface LbLiveBlockSelect<T extends boolean = true> {
+  hinweis?: T;
+  eintraege?:
     | T
     | {
-        titel?: T;
-        stil?: T;
+        ab?: T;
+        zeit?: T;
         text?: T;
         id?: T;
       };
@@ -1962,11 +2075,6 @@ export interface LbTagesablaufBlockSelect<T extends boolean = true> {
  * via the `definition` "LbPacklisteBlock_select".
  */
 export interface LbPacklisteBlockSelect<T extends boolean = true> {
-  anker?: T;
-  handschrift?: T;
-  titel?: T;
-  text?: T;
-  tipp?: T;
   kategorien?:
     | T
     | {
@@ -1975,15 +2083,83 @@ export interface LbPacklisteBlockSelect<T extends boolean = true> {
           | T
           | {
               name?: T;
+              hinweis?: T;
               id?: T;
             };
         id?: T;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbPostkarteBlock_select".
+ */
+export interface LbPostkarteBlockSelect<T extends boolean = true> {
+  anker?: T;
+  schild?: T;
+  titel?: T;
+  text?: T;
+  saetze?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  hinweis?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbLeuteBlock_select".
+ */
+export interface LbLeuteBlockSelect<T extends boolean = true> {
+  schild?: T;
+  titel?: T;
+  leute?:
+    | T
+    | {
+        name?: T;
+        foto?: T;
+        id?: T;
+      };
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbFaqBlock_select".
+ */
+export interface LbFaqBlockSelect<T extends boolean = true> {
+  fragen?:
+    | T
+    | {
+        frage?: T;
+        thema?: T;
+        antwort?: T;
+        suchworte?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbDownloadsBlock_select".
+ */
+export interface LbDownloadsBlockSelect<T extends boolean = true> {
+  anker?: T;
+  titel?: T;
+  text?: T;
+  farbe?: T;
   dokumente?:
     | T
     | {
         titel?: T;
         datei?: T;
+        text?: T;
         id?: T;
       };
   id?: T;
@@ -1991,49 +2167,157 @@ export interface LbPacklisteBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbFotosBlock_select".
+ * via the `definition` "LbHeroBlock_select".
  */
-export interface LbFotosBlockSelect<T extends boolean = true> {
-  anker?: T;
-  handschrift?: T;
-  titel?: T;
-  text?: T;
-  fotos?:
-    | T
-    | {
-        bild?: T;
-        unterschrift?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbFotobandBlock_select".
- */
-export interface LbFotobandBlockSelect<T extends boolean = true> {
-  anker?: T;
+export interface LbHeroBlockSelect<T extends boolean = true> {
   titel?: T;
   text?: T;
   bild?: T;
-  platzhalter?: T;
+  kranzRechts?: T;
+  kranzLinks?: T;
   id?: T;
   blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbSteckbriefBlock_select".
+ * via the `definition` "LbEckdatenBlock_select".
  */
-export interface LbSteckbriefBlockSelect<T extends boolean = true> {
-  anker?: T;
-  titel?: T;
-  text?: T;
-  zeilen?:
+export interface LbEckdatenBlockSelect<T extends boolean = true> {
+  eintraege?:
     | T
     | {
-        frage?: T;
-        antwort?: T;
+        bezeichnung?: T;
+        wert?: T;
+        zusatz?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbSchnellwahlBlock_select".
+ */
+export interface LbSchnellwahlBlockSelect<T extends boolean = true> {
+  titel?: T;
+  kacheln?:
+    | T
+    | {
+        symbol?: T;
+        text?: T;
+        link?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbRundbilderBlock_select".
+ */
+export interface LbRundbilderBlockSelect<T extends boolean = true> {
+  titel?: T;
+  text?: T;
+  bilder?: T;
+  knopf?:
+    | T
+    | {
+        art?: T;
+        text?: T;
+        link?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbProgrammBlock_select".
+ */
+export interface LbProgrammBlockSelect<T extends boolean = true> {
+  schild?: T;
+  titel?: T;
+  karten?:
+    | T
+    | {
+        titel?: T;
+        bild?: T;
+        text?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbVertrauenBlock_select".
+ */
+export interface LbVertrauenBlockSelect<T extends boolean = true> {
+  titel?: T;
+  bild?: T;
+  schilder?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  punkte?:
+    | T
+    | {
+        titel?: T;
+        text?: T;
+        id?: T;
+      };
+  knopf?:
+    | T
+    | {
+        art?: T;
+        text?: T;
+        link?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbPlanBlock_select".
+ */
+export interface LbPlanBlockSelect<T extends boolean = true> {
+  anker?: T;
+  schild?: T;
+  titel?: T;
+  text?: T;
+  bild?: T;
+  orte?:
+    | T
+    | {
+        name?: T;
+        x?: T;
+        y?: T;
+        text?: T;
+        bild?: T;
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LbEinladungenBlock_select".
+ */
+export interface LbEinladungenBlockSelect<T extends boolean = true> {
+  karten?:
+    | T
+    | {
+        titel?: T;
+        bild?: T;
+        text?: T;
+        knopf?:
+          | T
+          | {
+              art?: T;
+              text?: T;
+              link?: T;
+            };
         id?: T;
       };
   id?: T;
@@ -2045,103 +2329,8 @@ export interface LbSteckbriefBlockSelect<T extends boolean = true> {
  */
 export interface LbNeuigkeitenBlockSelect<T extends boolean = true> {
   anker?: T;
-  handschrift?: T;
   titel?: T;
   anzahl?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbFaqBlock_select".
- */
-export interface LbFaqBlockSelect<T extends boolean = true> {
-  anker?: T;
-  titel?: T;
-  handschrift?: T;
-  fragen?:
-    | T
-    | {
-        frage?: T;
-        thema?: T;
-        antwort?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbAufrufBlock_select".
- */
-export interface LbAufrufBlockSelect<T extends boolean = true> {
-  handschrift?: T;
-  titel?: T;
-  text?: T;
-  buttonText?: T;
-  zweiterText?: T;
-  zweiterLink?: T;
-  hinweisOhneLink?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbDownloadsBlock_select".
- */
-export interface LbDownloadsBlockSelect<T extends boolean = true> {
-  anker?: T;
-  handschrift?: T;
-  titel?: T;
-  text?: T;
-  dokumente?:
-    | T
-    | {
-        titel?: T;
-        datei?: T;
-        text?: T;
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbKontaktBlock_select".
- */
-export interface LbKontaktBlockSelect<T extends boolean = true> {
-  anker?: T;
-  titel?: T;
-  text?: T;
-  karten?:
-    | T
-    | {
-        rolle?: T;
-        name?: T;
-        details?: T;
-        foto?: T;
-        id?: T;
-      };
-  kalender?:
-    | T
-    | {
-        anzeigen?: T;
-        titel?: T;
-        text?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbTextBlock_select".
- */
-export interface LbTextBlockSelect<T extends boolean = true> {
-  anker?: T;
-  handschrift?: T;
-  titel?: T;
-  inhalt?: T;
-  hintergrund?: T;
   id?: T;
   blockName?: T;
 }
@@ -2267,7 +2456,6 @@ export interface PostsSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
-  _objectKey?: T;
   folder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2686,54 +2874,23 @@ export interface Lager {
   beginn: string;
   ende: string;
   alter?: string | null;
+  email: string;
+  notfallnummer?: string | null;
   /**
-   * Adresse des Online-Anmeldeformulars (z. B. Google Formular). Leer lassen, solange die Anmeldung noch nicht offen ist: Dann führen die Anmelde-Buttons zum Abschnitt „Anmelden“ am Ende der Startseite.
+   * Adresse des Online-Anmeldeformulars. Leer lassen, solange die Anmeldung noch nicht offen ist: Dann öffnen die großen Buttons eine E-Mail an die Leitung.
    */
   anmeldeLink?: string | null;
+  knopfVorher?: string | null;
+  knopfOffen?: string | null;
   /**
-   * Optionaler kurzer Hinweis in der grünen Leiste über der Seite, z. B. „Anmeldung für 2027 ist offen!“. Leer lassen, um die Leiste auszublenden. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
+   * Optionaler kurzer Hinweis über der Seite. Leer lassen, um die Leiste auszublenden. Während des Lagers erscheint dort von selbst der Link zur Notfallnummer. Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.
    */
   hinweisleiste?: string | null;
-  /**
-   * Die Kacheln im Abschnitt „Das Wichtigste“. Die Kachel mit dem Kalender-Symbol wird groß und dunkelblau. Erste Zeile der Angabe = große Überschrift (kurze Zahlen wie „105 €“ erscheinen extra groß), weitere Zeilen = kleiner Text darunter. Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.
-   */
-  aufEinenBlick?:
-    | {
-        icon?:
-          | (
-              | 'sun'
-              | 'cup'
-              | 'saw'
-              | 'bowl'
-              | 'compass'
-              | 'plate'
-              | 'fire'
-              | 'moon'
-              | 'acorn'
-              | 'tent'
-              | 'cal'
-              | 'euro'
-              | 'kid'
-              | 'cam'
-              | 'doc'
-              | 'heart'
-              | 'shield'
-              | 'star'
-              | 'wave'
-              | 'boot'
-              | 'mail'
-              | 'pill'
-              | 'music'
-              | 'bag'
-              | 'drop'
-              | 'tel'
-            )
-          | null;
-        bezeichnung: string;
-        wert: string;
-        id?: string | null;
-      }[]
-    | null;
+  preise: {
+    erstes: number;
+    zweites: number;
+    weitere: number;
+  };
   konto?: {
     iban?: string | null;
     verwendungszweck?: string | null;
@@ -2750,27 +2907,34 @@ export interface Header {
   navItems?:
     | {
         label: string;
+        /**
+         * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+         */
         url?: string | null;
         id?: string | null;
       }[]
     | null;
-  /**
-   * Die Leiste unter dem Hauptmenü bleibt beim Scrollen stehen. Links steht dieser Titel (leer = „Zeltlager“ plus Lagerjahr), rechts die Abschnitts-Links und der Anmelde-Button.
-   */
-  untertitel?: string | null;
-  kopfLinks?:
+  menue?:
     | {
-        label: string;
-        url?: string | null;
+        titel?: string | null;
+        links?:
+          | {
+              label: string;
+              /**
+               * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+               */
+              url?: string | null;
+              id?: string | null;
+            }[]
+          | null;
         id?: string | null;
       }[]
     | null;
-  kontaktText?: string | null;
-  kontaktLink?: string | null;
+  leisteText?: string | null;
   /**
-   * Führt zum Anmeldeformular aus den Zeltlager-Infos, sonst zum Abschnitt „Anmelden“ am Ende der Startseite.
+   * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
    */
-  anmeldeText?: string | null;
+  leisteLink?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2780,22 +2944,20 @@ export interface Header {
  */
 export interface Footer {
   id: number;
+  titel?: string | null;
   beschreibung?: string | null;
-  spalten?:
+  anschrift?: string | null;
+  links?:
     | {
-        titel: string;
-        links?:
-          | {
-              label: string;
-              url?: string | null;
-              id?: string | null;
-            }[]
-          | null;
+        label: string;
+        /**
+         * Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).
+         */
+        url?: string | null;
         id?: string | null;
       }[]
     | null;
-  copyright?: string | null;
-  handschrift?: string | null;
+  bilder?: (number | Media)[] | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2808,15 +2970,18 @@ export interface LagerSelect<T extends boolean = true> {
   beginn?: T;
   ende?: T;
   alter?: T;
+  email?: T;
+  notfallnummer?: T;
   anmeldeLink?: T;
+  knopfVorher?: T;
+  knopfOffen?: T;
   hinweisleiste?: T;
-  aufEinenBlick?:
+  preise?:
     | T
     | {
-        icon?: T;
-        bezeichnung?: T;
-        wert?: T;
-        id?: T;
+        erstes?: T;
+        zweites?: T;
+        weitere?: T;
       };
   konto?:
     | T
@@ -2840,28 +3005,7 @@ export interface HeaderSelect<T extends boolean = true> {
         url?: T;
         id?: T;
       };
-  untertitel?: T;
-  kopfLinks?:
-    | T
-    | {
-        label?: T;
-        url?: T;
-        id?: T;
-      };
-  kontaktText?: T;
-  kontaktLink?: T;
-  anmeldeText?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "footer_select".
- */
-export interface FooterSelect<T extends boolean = true> {
-  beschreibung?: T;
-  spalten?:
+  menue?:
     | T
     | {
         titel?: T;
@@ -2874,8 +3018,28 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  copyright?: T;
-  handschrift?: T;
+  leisteText?: T;
+  leisteLink?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footer_select".
+ */
+export interface FooterSelect<T extends boolean = true> {
+  titel?: T;
+  beschreibung?: T;
+  anschrift?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  bilder?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -2962,4 +3126,4 @@ export interface Auth {
 
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}
-}
+}

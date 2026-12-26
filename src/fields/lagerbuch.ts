@@ -1,49 +1,44 @@
-import type { Field, TextField, TextareaField } from 'payload'
+import type { Field, GroupField, SelectField, TextField, TextareaField } from 'payload'
 
-import { iconNames } from '@/components/Lagerbuch/iconNames'
-
-const iconLabels: Record<string, string> = {
-  sun: 'Sonne (Wecken)',
-  cup: 'Tasse (Frühstück)',
-  saw: 'Säge (Werkeln)',
-  bowl: 'Schüssel (Essen)',
-  compass: 'Kompass',
-  plate: 'Teller',
-  fire: 'Lagerfeuer',
-  moon: 'Mond (Pause/Nacht)',
-  acorn: 'Eichel',
-  tent: 'Zelt',
-  cal: 'Kalender',
-  euro: 'Euro',
-  kid: 'Kind',
-  cam: 'Kamera',
-  doc: 'Dokument',
-  heart: 'Herz',
-  shield: 'Schild (Sicherheit)',
-  star: 'Stern',
-  wave: 'Wasser / Schwimmen',
-  boot: 'Boot / Kanu',
-  mail: 'Brief',
-  pill: 'Medikament',
-  music: 'Musik',
-  bag: 'Tasche / Gepäck',
-  drop: 'Tropfen (Wasserschlacht)',
-  tel: 'Handy / Telefon',
+const symbole: Record<string, string> = {
+  uhr: 'Uhr',
+  team: 'Zwei Teamer:innen',
+  heimweh: 'Zelt mit Herz',
+  muenzen: 'Münzen',
+  rucksack: 'Rucksack',
+  frage: 'Fragezeichen',
+  erstehilfe: 'Sanitätszelt',
+  rettungsring: 'Rettungsring',
+  medizin: 'Medikamente',
+  telefon: 'Telefon',
+  gespraech: 'Sprechblasen',
+  brief: 'Brief',
+  zeltkind: 'Kind im Zelt',
+  besuch: 'Gelbe Fahne',
+  fahne: 'Rote Fahne',
+  anhaenger: 'Namensschild',
+  formular: 'Formular',
+  bus: 'Bus',
+  pfarrheim: 'Pfarrheim',
+  absage: 'Absage',
+  hilfe: 'Herz mit Händen',
+  wegweiser: 'Wegweiser',
+  kochtopf: 'Kochtopf',
+  kalender: 'Kalender',
+  geschenk: 'Geschenk',
+  lagershop: 'Lagershop',
 }
 
-/** Auswahlfeld für die gezeichneten Icons aus dem Lagerbuch-Design. */
-export const iconField = (overrides: { name?: string; label?: string; defaultValue?: string } = {}): Field => ({
-  name: overrides.name ?? 'icon',
+/** Auswahlfeld für die gezeichneten Symbole. */
+export const symbolField = (): SelectField => ({
+  name: 'symbol',
   type: 'select',
-  label: overrides.label ?? 'Symbol',
-  defaultValue: overrides.defaultValue ?? 'tent',
-  options: iconNames
-    .filter((n) => n in iconLabels)
-    .map((value) => ({ label: iconLabels[value]!, value })),
+  label: 'Symbol',
+  options: Object.entries(symbole).map(([value, label]) => ({ label, value })),
 })
 
 export const markHint =
-  'Tipp: Text zwischen ==zwei Gleichheitszeichen== wird gelb markiert (z. B. für noch offene Angaben), Text zwischen **zwei Sternchen** wird hervorgehoben.'
+  'Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link.'
 
 export const text = (name: string, label: string, extra: Partial<TextField> = {}): TextField =>
   ({ name, label, type: 'text', ...extra }) as TextField
@@ -51,13 +46,40 @@ export const text = (name: string, label: string, extra: Partial<TextField> = {}
 export const textarea = (name: string, label: string, extra: Partial<TextareaField> = {}): TextareaField =>
   ({ name, label, type: 'textarea', ...extra }) as TextareaField
 
-/** Einfaches Link-Feld: Seitenanker wie "#packliste", eine Unterseite wie "/impressum" oder eine volle Adresse. */
+/** Einfaches Link-Feld: eine Unterseite wie "/packliste" oder eine volle Adresse. */
 export const urlField = (name: string, label: string, extra: Partial<TextField> = {}): TextField =>
   text(name, label, {
+    ...extra,
     admin: {
-      description:
-        'Abschnitt der Startseite (z. B. #packliste), Unterseite (z. B. /impressum-datenschutz), E-Mail (mailto:…) oder volle Adresse (https://…).',
+      description: 'Unterseite (z. B. /packliste), E-Mail (mailto:…) oder volle Adresse (https://…).',
       ...(extra.admin || {}),
     },
-    ...extra,
   })
+
+export const bild = (name = 'bild', label = 'Bild', extra: Partial<Field> = {}): Field =>
+  ({ name, label, type: 'upload', relationTo: 'media', ...extra }) as Field
+
+/** Button: führt zur Anmeldung (Text und Ziel stehen in den Zeltlager-Infos) oder zu einem eigenen Link. */
+export const knopf = (): GroupField => ({
+  name: 'knopf',
+  label: 'Button',
+  type: 'group',
+  fields: [
+    {
+      name: 'art',
+      label: 'Art',
+      type: 'select',
+      defaultValue: 'keiner',
+      options: [
+        { label: 'Kein Button', value: 'keiner' },
+        { label: 'Anmeldung (aus den Zeltlager-Infos)', value: 'anmeldung' },
+        { label: 'Eigener Link', value: 'link' },
+      ],
+    },
+    {
+      type: 'row',
+      admin: { condition: (_, s) => s?.art === 'link' },
+      fields: [text('text', 'Text', { admin: { width: '40%' } }), urlField('link', 'Ziel', { admin: { width: '60%' } })],
+    },
+  ],
+})

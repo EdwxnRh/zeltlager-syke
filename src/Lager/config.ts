@@ -1,13 +1,12 @@
 import type { GlobalAfterChangeHook, GlobalConfig } from 'payload'
 import { revalidatePath, revalidateTag } from 'next/cache'
 
-import { rowLabel } from '@/fields/rowLabel'
-import { iconField, markHint, text, textarea } from '@/fields/lagerbuch'
+import { markHint, text } from '@/fields/lagerbuch'
 
 const revalidateLager: GlobalAfterChangeHook = ({ doc, req: { payload, context } }) => {
   if (!context.disableRevalidate) {
     payload.logger.info('Revalidating Zeltlager-Infos')
-    revalidateTag('global_lager', 'max')
+    revalidateTag('global_lager', { expire: 0 })
     revalidatePath('/llms.txt')
   }
   return doc
@@ -15,7 +14,7 @@ const revalidateLager: GlobalAfterChangeHook = ({ doc, req: { payload, context }
 
 /**
  * Zentrale Eckdaten des aktuellen Zeltlagers. Werden an mehreren Stellen der
- * Website verwendet (Stempel im Hero, "Auf einen Blick", Kalenderblatt, Konto).
+ * Website verwendet (Countdown, Anmelde-Buttons, Beitragsrechner, Notfallnummer, Konto).
  * So muss jedes Jahr nur hier aktualisiert werden.
  */
 export const Lager: GlobalConfig = {
@@ -58,34 +57,42 @@ export const Lager: GlobalConfig = {
         text('alter', 'Alter', { defaultValue: '8 bis 14 Jahre', admin: { width: '25%' } }),
       ],
     },
+    {
+      type: 'row',
+      fields: [
+        text('email', 'E-Mail-Adresse der Leitung', { required: true, defaultValue: 'leitung@zeltlager-syke.de', admin: { width: '50%' } }),
+        text('notfallnummer', 'Notfallnummer während des Lagers', { admin: { width: '50%' } }),
+      ],
+    },
     text('anmeldeLink', 'Link zum Anmeldeformular', {
       admin: {
         description:
-          'Adresse des Online-Anmeldeformulars (z. B. Google Formular). Leer lassen, solange die Anmeldung noch nicht offen ist: Dann führen die Anmelde-Buttons zum Abschnitt „Anmelden“ am Ende der Startseite.',
-      },
-    }),
-    text('hinweisleiste', 'Hinweisleiste ganz oben', {
-      admin: {
-        description: `Optionaler kurzer Hinweis in der grünen Leiste über der Seite, z. B. „Anmeldung für 2027 ist offen!“. Leer lassen, um die Leiste auszublenden. ${markHint}`,
+          'Adresse des Online-Anmeldeformulars. Leer lassen, solange die Anmeldung noch nicht offen ist: Dann öffnen die großen Buttons eine E-Mail an die Leitung.',
       },
     }),
     {
-      name: 'aufEinenBlick',
-      label: 'Kacheln „Auf einen Blick“',
-      labels: { singular: 'Zeile', plural: 'Zeilen' },
-      type: 'array',
+      type: 'row',
+      fields: [
+        text('knopfVorher', 'Button, solange die Anmeldung zu ist', { defaultValue: 'Bescheid bekommen', admin: { width: '50%' } }),
+        text('knopfOffen', 'Button, sobald der Link eingetragen ist', { defaultValue: 'Kind anmelden', admin: { width: '50%' } }),
+      ],
+    },
+    text('hinweisleiste', 'Hinweisleiste ganz oben', {
       admin: {
-        description: `Die Kacheln im Abschnitt „Das Wichtigste“. Die Kachel mit dem Kalender-Symbol wird groß und dunkelblau. Erste Zeile der Angabe = große Überschrift (kurze Zahlen wie „105 €“ erscheinen extra groß), weitere Zeilen = kleiner Text darunter. ${markHint}`,
-        initCollapsed: true,
-        components: { RowLabel: rowLabel(['bezeichnung', 'wert'], 'Zeile') },
+        description: `Optionaler kurzer Hinweis über der Seite. Leer lassen, um die Leiste auszublenden. Während des Lagers erscheint dort von selbst der Link zur Notfallnummer. ${markHint}`,
       },
+    }),
+    {
+      name: 'preise',
+      label: 'Teilnehmerbeitrag in Euro',
+      type: 'group',
       fields: [
         {
           type: 'row',
           fields: [
-            { ...iconField({ defaultValue: 'cal' }), label: 'Art (Kalender = große Kachel)', admin: { width: '30%' } } as never,
-            text('bezeichnung', 'Bezeichnung', { required: true, admin: { width: '30%' } }),
-            textarea('wert', 'Angabe', { required: true, admin: { width: '40%', rows: 2 } }),
+            { name: 'erstes', label: 'Erstes Kind', type: 'number', min: 0, required: true, defaultValue: 130, admin: { width: '33%' } },
+            { name: 'zweites', label: 'Zweites Kind', type: 'number', min: 0, required: true, defaultValue: 120, admin: { width: '33%' } },
+            { name: 'weitere', label: 'Ab dem dritten Kind', type: 'number', min: 0, required: true, defaultValue: 105, admin: { width: '34%' } },
           ],
         },
       ],

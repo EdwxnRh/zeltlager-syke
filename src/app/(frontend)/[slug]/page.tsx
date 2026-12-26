@@ -5,7 +5,7 @@ import configPromise from '@payload-config'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
-import { homePage } from '@/endpoints/seed/lagerbuch-content'
+import { startseite } from '@/endpoints/seed/lagerbuch-content'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -57,8 +57,8 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   // Solange die Datenbank noch nicht befüllt ist, zeigen wir die Startseite
   // mit den Inhalten aus dem Seed an (siehe src/endpoints/seed/lagerbuch-content.ts).
-  if (!page && slug === 'home') {
-    page = homePage as RequiredDataFromCollectionSlug<'pages'>
+  if (slug === 'home' && !page?.layout?.length) {
+    page = startseite({}) as RequiredDataFromCollectionSlug<'pages'>
   }
 
   if (!page) {

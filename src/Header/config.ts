@@ -1,6 +1,7 @@
-import type { Field, GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'payload'
 
 import { text, urlField } from '@/fields/lagerbuch'
+import { rowLabel } from '@/fields/rowLabel'
 import { simpleLinks } from '@/fields/simpleLink'
 import { revalidateHeader } from './hooks/revalidateHeader'
 
@@ -12,22 +13,20 @@ export const Header: GlobalConfig = {
     read: () => true,
   },
   fields: [
-    simpleLinks('navItems', 'Menü (höchstens 5 Links, auf dem Handy im Menü-Button)', { maxRows: 5 }),
-    // Früher eine zweite, klebende Leiste. Nicht mehr angezeigt, Felder bleiben für die Datenbank.
-    text('untertitel', 'Titel der Abschnittsleiste (nicht mehr genutzt)', { admin: { hidden: true } }),
-    { ...simpleLinks('kopfLinks', 'Links in der Abschnittsleiste (nicht mehr genutzt)'), admin: { hidden: true } } as Field,
+    simpleLinks('navItems', 'Menü oben (am Computer)', { maxRows: 6 }),
+    {
+      name: 'menue',
+      label: 'Menü auf dem Handy',
+      type: 'array',
+      labels: { singular: 'Gruppe', plural: 'Gruppen' },
+      admin: { initCollapsed: true, components: { RowLabel: rowLabel(['titel'], 'Gruppe') } },
+      fields: [text('titel', 'Überschrift'), simpleLinks('links', 'Links')],
+    },
     {
       type: 'row',
       fields: [
-        text('kontaktText', 'Zusätzlicher Link im Handy-Menü: Text (leer = keiner)', { admin: { width: '33%' } }),
-        urlField('kontaktLink', 'Zusätzlicher Link: Ziel', { defaultValue: '/#kontakt', admin: { width: '33%' } }),
-        text('anmeldeText', 'Anmelde-Button: Text', {
-          defaultValue: 'Kind anmelden',
-          admin: {
-            width: '34%',
-            description: 'Führt zum Anmeldeformular aus den Zeltlager-Infos, sonst zum Abschnitt „Anmelden“ am Ende der Startseite.',
-          },
-        }),
+        text('leisteText', 'Zweiter Knopf in der Leiste unten (Handy)', { defaultValue: 'Fragen', admin: { width: '50%' } }),
+        urlField('leisteLink', 'Ziel', { defaultValue: '/fragen', admin: { width: '50%' } }),
       ],
     },
   ],
