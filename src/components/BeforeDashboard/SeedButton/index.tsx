@@ -54,6 +54,7 @@ export const SeedButton: React.FC = () => {
                 .catch((error) => {
                   reject(error)
                 })
+                .finally(() => setLoading(false))
             } catch (error) {
               reject(error)
             }
