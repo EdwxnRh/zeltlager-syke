@@ -69,17 +69,12 @@ export const Lager: GlobalConfig = {
       label: 'Lagerleitung',
       labels: { singular: 'Person', plural: 'Personen' },
       type: 'array',
-      admin: { description: '{leitung} ergibt alle Namen hintereinander. Der Abschnitt „Ansprechpartner“ zeigt diese Personen mit Foto.' },
-      fields: [
-        {
-          type: 'row',
-          fields: [
-            text('name', 'Name', { required: true, admin: { width: '50%' } }),
-            bild('foto', 'Foto', { admin: { width: '50%', description: 'Ohne Foto erscheinen die Initialen.' } }),
-          ],
-        },
-      ],
+      admin: { description: '{leitung} ergibt alle Namen hintereinander.' },
+      fields: [text('name', 'Name', { required: true })],
     },
+    bild('leitungFoto', 'Gemeinsames Foto der Lagerleitung', {
+      admin: { description: 'Ein Bild, auf dem alle zu sehen sind. Es erscheint im Abschnitt „Ansprechpartner“ über den Namen.' },
+    }),
     {
       type: 'row',
       fields: [

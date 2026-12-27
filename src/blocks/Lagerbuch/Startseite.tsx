@@ -5,7 +5,6 @@ import type {
   LbEckdatenBlock,
   LbEinladungenBlock,
   LbHeroBlock,
-  LbPlanBlock,
   LbProgrammBlock,
   LbRundbilderBlock,
   LbSchnellwahlBlock,
@@ -18,7 +17,7 @@ import { Marked } from '@/components/Lagerbuch/Marked'
 import { Symbol } from '@/components/Lagerbuch/Symbol'
 import { Absatz, AnmeldeKnopf, Bild, getLager, Knopf, Schild, Teil } from '@/components/Lagerbuch/Teile'
 import { formatTag } from '@/components/Lagerbuch/zeit'
-import { NochTage, Plan, Wischreihe } from './Startseite.client'
+import { NochTage, Wischreihe } from './Startseite.client'
 
 const Kranz: React.FC<{ id: string; text?: string | null; links?: boolean }> = ({ id, text, links }) =>
   text ? (
@@ -168,26 +167,6 @@ export const LbZitat: React.FC<LbZitatBlock> = ({ schild, titel, bilder, text, z
     </Teil>
   )
 }
-
-export const LbPlan: React.FC<LbPlanBlock> = ({ anker, schild, titel, text, bild, orte }) => (
-  <Teil className="kart" farbe="blatt" id={anker}>
-    <div className="stapel">
-      <Schild text={schild} ton="g" />
-      <h2>{titel}</h2>
-      <Absatz text={text} />
-    </div>
-    <Plan
-      orte={(orte || []).map((o) => ({
-        name: o.name,
-        x: o.x,
-        y: o.y,
-        text: o.text || '',
-        bild: <Bild bild={o.bild} deko sizes="150px" />,
-      }))}
-      plan={<Bild bild={bild} sizes="(max-width: 899px) 100vw, 66vw" />}
-    />
-  </Teil>
-)
 
 export const LbTermine: React.FC<LbTermineBlock> = async ({ anker, schild, titel, text, darstellung, termine, anmeldeKnopf, knopf }) => {
   const wann = (t: NonNullable<LbTermineBlock['termine']>[number]) =>
