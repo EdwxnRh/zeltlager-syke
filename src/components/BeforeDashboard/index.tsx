@@ -34,8 +34,7 @@ const BeforeDashboard: React.FC = () => {
           <code>[Linktext](/packliste)</code> gehen auch.
         </li>
         <li>
-          Einmalig für eine leere Datenbank: <SeedButton />. Achtung: überschreibt die Startseite, die sieben
-          Unterseiten, die Zeltlager-Infos sowie Kopf- und Fußbereich.{' '}
+          <SeedButton />: ergänzt nur fehlende Seiten, Bilder und Angaben. Was ihr geändert habt, bleibt.{' '}
           <a href="/" target="_blank">
             Zur Website
           </a>

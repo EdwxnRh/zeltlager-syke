@@ -21,7 +21,6 @@ const lagerbuchComponents = {
   lbProgramm: Startseite.LbProgramm,
   lbVertrauen: Startseite.LbVertrauen,
   lbZitat: Startseite.LbZitat,
-  lbPlan: Startseite.LbPlan,
   lbTermine: Startseite.LbTermine,
   lbEinladungen: Startseite.LbEinladungen,
   lbNeuigkeiten: LbNeuigkeiten,

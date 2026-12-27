@@ -109,27 +109,21 @@ export const LbKarten: React.FC<LbKartenBlock> = ({ anker, titel, farbe, spalten
   </Teil>
 )
 
-const initialen = (name: string) =>
-  name
-    .split(/\s+/)
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-
-export const LbLeute: React.FC<LbLeuteBlock> = async ({ schild, titel, leute, text }) => {
-  const { email, leitung } = await getLager()
+export const LbLeute: React.FC<LbLeuteBlock> = async ({ schild, titel, text }) => {
+  const { email, leitung, leitungFoto } = await getLager()
   return (
     <Teil className="mitte">
       <Schild text={schild} ton="g" />
       <br />
       <h2>{titel}</h2>
+      {leitungFoto && (
+        <div className="gruppenfoto">
+          <Bild bild={leitungFoto} sizes="(max-width: 899px) 100vw, 820px" />
+        </div>
+      )}
       <ul className="leute">
-        {(leute?.length ? leute : leitung)?.map((l) => (
-          <li key={l.id}>
-            <span aria-hidden="true">{l.foto ? <Bild bild={l.foto} deko sizes="170px" /> : initialen(l.name)}</span>
-            {l.name}
-          </li>
+        {leitung?.map((l) => (
+          <li key={l.id}>{l.name}</li>
         ))}
       </ul>
       <Absatz text={text} />

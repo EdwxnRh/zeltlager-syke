@@ -190,7 +190,6 @@ export interface Page {
     | LbRundbilderBlock
     | LbProgrammBlock
     | LbVertrauenBlock
-    | LbPlanBlock
     | LbEinladungenBlock
     | LbNeuigkeitenBlock
     | CallToActionBlock
@@ -776,19 +775,6 @@ export interface LbLeuteBlock {
    */
   schild?: string | null;
   titel: string;
-  /**
-   * Leer lassen, um die Lagerleitung aus den Zeltlager-Infos zu zeigen.
-   */
-  leute?:
-    | {
-        name: string;
-        /**
-         * Ohne Foto erscheinen die Initialen.
-         */
-        foto?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
   text?: string | null;
   id?: string | null;
   blockName?: string | null;
@@ -1022,39 +1008,6 @@ export interface LbVertrauenBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'lbVertrauen';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbPlanBlock".
- */
-export interface LbPlanBlock {
-  /**
-   * Optional, ohne Leerzeichen. Links können mit /seite#sprungmarke direkt hierher führen.
-   */
-  anker?: string | null;
-  /**
-   * Ein bis zwei Wörter, optional.
-   */
-  schild?: string | null;
-  titel: string;
-  /**
-   * Tipp: ==Text== wird gelb markiert (für offene Angaben), **Text** wird fett, [Text](/packliste) wird ein Link. {zeitraum}, {preis} und mehr füllen sich aus den Zeltlager-Infos.
-   */
-  text?: string | null;
-  bild?: (number | null) | Media;
-  orte?:
-    | {
-        name: string;
-        x: number;
-        y: number;
-        text?: string | null;
-        bild?: (number | null) | Media;
-        id?: string | null;
-      }[]
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'lbPlan';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1837,7 +1790,6 @@ export interface PagesSelect<T extends boolean = true> {
         lbRundbilder?: T | LbRundbilderBlockSelect<T>;
         lbProgramm?: T | LbProgrammBlockSelect<T>;
         lbVertrauen?: T | LbVertrauenBlockSelect<T>;
-        lbPlan?: T | LbPlanBlockSelect<T>;
         lbEinladungen?: T | LbEinladungenBlockSelect<T>;
         lbNeuigkeiten?: T | LbNeuigkeitenBlockSelect<T>;
         cta?: T | CallToActionBlockSelect<T>;
@@ -2120,13 +2072,6 @@ export interface LbPostkarteBlockSelect<T extends boolean = true> {
 export interface LbLeuteBlockSelect<T extends boolean = true> {
   schild?: T;
   titel?: T;
-  leute?:
-    | T
-    | {
-        name?: T;
-        foto?: T;
-        id?: T;
-      };
   text?: T;
   id?: T;
   blockName?: T;
@@ -2276,29 +2221,6 @@ export interface LbVertrauenBlockSelect<T extends boolean = true> {
         art?: T;
         text?: T;
         link?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LbPlanBlock_select".
- */
-export interface LbPlanBlockSelect<T extends boolean = true> {
-  anker?: T;
-  schild?: T;
-  titel?: T;
-  text?: T;
-  bild?: T;
-  orte?:
-    | T
-    | {
-        name?: T;
-        x?: T;
-        y?: T;
-        text?: T;
-        bild?: T;
-        id?: T;
       };
   id?: T;
   blockName?: T;
@@ -2898,18 +2820,18 @@ export interface Lager {
    */
   notfallnummer?: string | null;
   /**
-   * {leitung} ergibt alle Namen hintereinander. Der Abschnitt „Ansprechpartner“ zeigt diese Personen mit Foto.
+   * {leitung} ergibt alle Namen hintereinander.
    */
   leitung?:
     | {
         name: string;
-        /**
-         * Ohne Foto erscheinen die Initialen.
-         */
-        foto?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Ein Bild, auf dem alle zu sehen sind. Es erscheint im Abschnitt „Ansprechpartner“ über den Namen.
+   */
+  leitungFoto?: (number | null) | Media;
   /**
    * {team}, z. B. „Rund 14“
    */
@@ -3061,9 +2983,9 @@ export interface LagerSelect<T extends boolean = true> {
     | T
     | {
         name?: T;
-        foto?: T;
         id?: T;
       };
+  leitungFoto?: T;
   team?: T;
   finanzhilfe?: T;
   zeltplatz?: T;

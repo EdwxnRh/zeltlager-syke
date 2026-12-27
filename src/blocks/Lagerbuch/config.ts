@@ -141,27 +141,6 @@ export const LbZitat: Block = {
   ],
 }
 
-export const LbPlan: Block = {
-  slug: 'lbPlan',
-  interfaceName: 'LbPlanBlock',
-  labels: { singular: 'Lagerplan', plural: 'Lagerpläne' },
-  fields: [
-    anker(),
-    schild(),
-    titel(),
-    absatz(),
-    bild('bild', 'Plan von oben'),
-    liste('orte', 'Orte auf dem Plan', ['name'], [
-      row(
-        breit('50%', text('name', 'Name', { required: true })),
-        breit('25%', { name: 'x', label: 'Von links (%)', type: 'number', min: 0, max: 100, required: true }),
-        breit('25%', { name: 'y', label: 'Von oben (%)', type: 'number', min: 0, max: 100, required: true }),
-      ),
-      row(half(text('text', 'Beschreibung')), half(bild())),
-    ]),
-  ],
-}
-
 export const LbTermine: Block = {
   slug: 'lbTermine',
   interfaceName: 'LbTermineBlock',
@@ -320,15 +299,10 @@ export const LbLeute: Block = {
   slug: 'lbLeute',
   interfaceName: 'LbLeuteBlock',
   labels: { singular: 'Ansprechpartner', plural: 'Ansprechpartner' },
+  // Namen und gemeinsames Foto stehen in den Zeltlager-Infos
   fields: [
     schild(),
     titel(),
-    liste('leute', 'Personen', ['name'], [
-      row(
-        half(text('name', 'Name', { required: true })),
-        half(bild('foto', 'Foto', { admin: { description: 'Ohne Foto erscheinen die Initialen.' } })),
-      ),
-    ], { admin: { description: 'Leer lassen, um die Lagerleitung aus den Zeltlager-Infos zu zeigen.' } }),
     textarea('text', 'Text über der E-Mail-Adresse'),
   ],
 }
@@ -535,7 +509,6 @@ export const lagerbuchBlocks: Block[] = [
   LbRundbilder,
   LbProgramm,
   LbVertrauen,
-  LbPlan,
   LbEinladungen,
   LbNeuigkeiten,
 ]

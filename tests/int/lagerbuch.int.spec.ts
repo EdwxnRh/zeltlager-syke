@@ -35,7 +35,7 @@ it('Suche findet Umlaute und Wortteile, kurze Wörter nur am Wortanfang', () => 
 })
 
 it('Links und Auszeichnungen', () => {
-  expect(resolveHref('#plan')).toBe('/#plan')
+  expect(resolveHref('#termine')).toBe('/#termine')
   expect(telHref('0176 55055907')).toBe('tel:+4917655055907')
   expect(plain('==Folgt==, **siehe** [hier](/fragen)')).toBe('Folgt, siehe hier')
   const lager = { jahr: 2027, email: 'a@b.de' } as Lager

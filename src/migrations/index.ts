@@ -6,6 +6,7 @@ import * as migration_20261213_223905_apple_stil from './20261213_223905_apple_s
 import * as migration_20261215_155550_steckbrief from './20261215_155550_steckbrief';
 import * as migration_20261226_204642_im_gruenen from './20261226_204642_im_gruenen';
 import * as migration_20261226_222351_eckdaten from './20261226_222351_eckdaten';
+import * as migration_20261227_172847_lagerplan_entfernen_gruppenfoto from './20261227_172847_lagerplan_entfernen_gruppenfoto';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261226_222351_eckdaten.up,
     down: migration_20261226_222351_eckdaten.down,
-    name: '20261226_222351_eckdaten'
+    name: '20261226_222351_eckdaten',
+  },
+  {
+    up: migration_20261227_172847_lagerplan_entfernen_gruppenfoto.up,
+    down: migration_20261227_172847_lagerplan_entfernen_gruppenfoto.down,
+    name: '20261227_172847_lagerplan_entfernen_gruppenfoto'
   },
 ];

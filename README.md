@@ -5,7 +5,7 @@ Next.js und Payload CMS. Lokal starten (Docker Desktop muss laufen):
 1. `.env.example` nach `.env` kopieren und die drei Geheimnisse ausfüllen
 2. `docker compose up -d` startet die Datenbank (Port 54320)
 3. `pnpm install`
-4. `pnpm seed` legt die Tabellen an und spielt die Startinhalte ein (überschreibt die acht Seiten, nur lokal)
+4. `pnpm seed` legt die Tabellen an und spielt die Startinhalte ein (ergänzt nur Fehlendes, nur lokal)
 5. `pnpm dev`, dann http://localhost:3000 und http://localhost:3000/admin (beim ersten Mal ein Konto anlegen)
 
 Felder oder Abschnitte geändert? `pnpm payload generate:types` und `pnpm payload migrate:create`, danach `pnpm payload migrate`.
