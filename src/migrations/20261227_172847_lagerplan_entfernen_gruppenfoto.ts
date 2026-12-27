@@ -5,6 +5,32 @@ import { getServerSideURL } from '@/utilities/getURL'
 import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-vercel-postgres'
 
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+  // Einmalig: Beim ersten Einspielen kam nur ein Bild im Speicher an. Fehlende Dateien nachreichen,
+  // ohne Texte oder Seiten anzufassen. Vom Team ersetzte Bilder heißen anders und bleiben unberührt.
+  // Muss vor den Tabellenänderungen laufen: Die sperren „media“, und die Live-Seite könnte nicht mehr antworten.
+  const { rows } = await db.execute(sql`SELECT "id", "filename" FROM "media" WHERE "filename" LIKE 'lagerszene-%'`)
+  for (const { id, filename } of rows as { id: number; filename: string }[]) {
+    const filePath = path.join(process.cwd(), 'src/endpoints/seed/bilder', filename)
+    const status = await fetch(new URL(`/api/media/file/${filename}`, getServerSideURL()), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(20_000),
+    }).then(
+      (r) => r.status,
+      () => 0,
+    )
+    if (status !== 404 || !existsSync(filePath)) continue
+    payload.logger.info(`Bild nachgereicht: ${filename}`)
+    await payload.update({
+      collection: 'media',
+      id,
+      data: {},
+      filePath,
+      overwriteExistingFiles: true,
+      req,
+      context: { disableRevalidate: true },
+    })
+  }
+
   await db.execute(sql`
    ALTER TABLE "pages_blocks_lb_leute_leute" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "pages_blocks_lb_plan_orte" DISABLE ROW LEVEL SECURITY;
@@ -26,28 +52,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "lager_leitung_foto_idx" ON "lager" USING btree ("leitung_foto_id");
   ALTER TABLE "lager_leitung" DROP COLUMN "foto_id";
   DELETE FROM "media" WHERE "filename" = 'lagerszene-g-plan.webp';`)
-
-  // Einmalig: Beim ersten Einspielen kam nur ein Bild im Speicher an. Fehlende Dateien nachreichen,
-  // ohne Texte oder Seiten anzufassen. Vom Team ersetzte Bilder heißen anders und bleiben unberührt.
-  const { rows } = await db.execute(sql`SELECT "id", "filename" FROM "media" WHERE "filename" LIKE 'lagerszene-%'`)
-  for (const { id, filename } of rows as { id: number; filename: string }[]) {
-    const filePath = path.join(process.cwd(), 'src/endpoints/seed/bilder', filename)
-    const status = await fetch(new URL(`/api/media/file/${filename}`, getServerSideURL()), { cache: 'no-store' }).then(
-      (r) => r.status,
-      () => 0,
-    )
-    if (status !== 404 || !existsSync(filePath)) continue
-    payload.logger.info(`Bild nachgereicht: ${filename}`)
-    await payload.update({
-      collection: 'media',
-      id,
-      data: {},
-      filePath,
-      overwriteExistingFiles: true,
-      req,
-      context: { disableRevalidate: true },
-    })
-  }
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
