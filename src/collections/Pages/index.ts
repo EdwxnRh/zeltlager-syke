@@ -27,7 +27,8 @@ export const Pages: CollectionConfig<'pages'> = {
   labels: { singular: 'Seite', plural: 'Seiten' },
   access: {
     create: authenticated,
-    delete: authenticated,
+    // Ohne „home“ zeigt die Website nur eine Ersatz-Startseite ohne Bilder
+    delete: ({ req: { user } }) => (user ? { slug: { not_equals: 'home' } } : false),
     read: authenticatedOrPublished,
     update: authenticated,
   },
